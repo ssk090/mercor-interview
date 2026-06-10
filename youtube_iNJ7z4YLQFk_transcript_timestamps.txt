@@ -1,0 +1,3984 @@
+[00:00:00] All
+[00:00:00] right, let me set the context for the
+[00:00:01] video. This is a three-hour video in
+[00:00:03] which we're building an AI based
+[00:00:05] interview platform from scratch. There
+[00:00:07] are companies like Merkor or other, you
+[00:00:09] know, data labs that exist that have
+[00:00:11] platforms like these that help them
+[00:00:12] recruit talent. There are a bunch of
+[00:00:14] companies in this YC batch that have
+[00:00:15] something similar. An AI interviewer is
+[00:00:18] probably going to be the initial level
+[00:00:19] of metric in some form or fashion. It
+[00:00:21] actually interviews you really well.
+[00:00:22] We'll understand the various approaches
+[00:00:23] of building something like this, the
+[00:00:25] various architectures that currently
+[00:00:26] exist and the trade-offs between them.
+[00:00:28] We'll also understand to create a
+[00:00:29] persona for a user when they upload
+[00:00:31] their resume or give us their GitHub
+[00:00:33] profile. How do we scrape their
+[00:00:35] information from the internet and how
+[00:00:37] you can use a proxy provider like data
+[00:00:39] impulse to scrape data on the internet
+[00:00:42] reliably? They're also the sponsors of
+[00:00:43] this video and I'd urge you to check out
+[00:00:44] data pulse especially if you're looking
+[00:00:46] for a proxy for your scraping needs. The
+[00:00:48] text tag that we're using is going to be
+[00:00:49] Bunes for the back end, React for the
+[00:00:51] front end, OpenAI real time for the
+[00:00:53] voice AI layer. And we'll also
+[00:00:55] understand other approaches and other
+[00:00:56] models that exist. We'll understand
+[00:00:58] speech to text, text text to speech
+[00:00:59] pipelines. We'll hit a bunch of
+[00:01:01] roadblockers, change the architecture in
+[00:01:03] the middle, go through a lot of opening
+[00:01:04] AI docs to figure this out. Voice agents
+[00:01:06] are a new thing and hence no one has yet
+[00:01:08] perfected the needs of an end developer.
+[00:01:10] So we'll navigate our way around that to
+[00:01:12] build the final product. By the end, the
+[00:01:14] product looks surprisingly good and it
+[00:01:16] interviews even surprisingly better.
+[00:01:18] I've also done an interview at the end
+[00:01:19] based on my profile, based on my GitHub
+[00:01:21] and you can check out the result towards
+[00:01:22] the end of this video. Without any
+[00:01:24] further ado, let's get right into it.
+[00:01:29] All right, building an end toend
+[00:01:31] interviewing platform. If you've seen
+[00:01:33] websites like Merk or if you ever given
+[00:01:35] an AI interview, what is the tech that
+[00:01:38] goes behind building something like
+[00:01:39] this? In fact, today there are a bunch
+[00:01:41] of startups that are doing u you know AI
+[00:01:44] avatars that join your Google meets for
+[00:01:46] you um and answer as yourself. The tech
+[00:01:48] behind it is very similar. If you want
+[00:01:50] to build a voice AI you know agent hello
+[00:01:54] um the video will go through you know
+[00:01:55] the tech that goes behind building
+[00:01:57] something like this and the various
+[00:01:58] approaches that exist today which one's
+[00:01:59] more expensive which one's cheaper how
+[00:02:01] can you selfhost which external services
+[00:02:03] can you use so on and so forth. Without
+[00:02:05] any further ado let's get right into it.
+[00:02:07] Um eventually what we're building today
+[00:02:09] is a live interviewing platform. Um
+[00:02:11] let's start off with you know high level
+[00:02:12] requirements over there. Basically needs
+[00:02:14] to be a signed up signin page and once
+[00:02:15] you eventually get in um there should be
+[00:02:17] a page that lets you you know uh join an
+[00:02:20] interview um slash uh interview for a
+[00:02:23] specific role. I guess even before a
+[00:02:25] join interview button there should be
+[00:02:27] probably a bunch of roles that are
+[00:02:28] currently available to hire. For
+[00:02:30] example, if you go to Meror there is you
+[00:02:32] know an AI specialist role. Um and then
+[00:02:35] then there are more slightly non- tech
+[00:02:37] roles available as well. Things like uh
+[00:02:39] you know a lawyer specialist or law
+[00:02:42] specialist
+[00:02:44] and then environmental specialist
+[00:02:50] and you know I don't know bio tech
+[00:02:53] specialist so on and so forth. Um for
+[00:02:56] those of you who don't know the way
+[00:02:57] Merkor makes money is they tend to hire
+[00:03:00] these people and then most of these
+[00:03:02] people are you know in some form of
+[00:03:03] fashion creating data that is label data
+[00:03:07] um or training data for big labs and
+[00:03:09] then MKER eventually sells that data to
+[00:03:11] the labs and makes you know money in the
+[00:03:13] middle. Um so they'll pay the AI
+[00:03:16] specialist whatever $80 an hour maybe
+[00:03:19] the law specialist a little bit more ENV
+[00:03:21] specialist a little bit less. Um and
+[00:03:23] then when there they have enough data
+[00:03:26] they'll sell that in bulk to you know a
+[00:03:27] bigger lab and make the money in the
+[00:03:29] middle. Um this involves at least you
+[00:03:31] know they've touted to create a decently
+[00:03:34] good uh interviewing pipeline. Um
+[00:03:38] generally interviewing at scale is hard.
+[00:03:40] This is probably true for you know bunch
+[00:03:41] of companies like hackerang that are
+[00:03:42] probably going to go in this direction
+[00:03:44] of some sort of ani interview. If you
+[00:03:46] click on this you know specific link um
+[00:03:48] you are redirected to another page where
+[00:03:50] you're asked to you know whatever drop
+[00:03:52] in your resume
+[00:03:55] and you know more details about yourself
+[00:03:57] your GitHub LinkedIn in case of you know
+[00:03:58] your lawyer your degree so on and so
+[00:04:00] forth and then finally join an interview
+[00:04:02] um once you click on the join interview
+[00:04:04] button a bunch of things happen this is
+[00:04:05] where the interesting things start um
+[00:04:07] you reach a page um where a lot of times
+[00:04:11] there is an AI avatar you know on the
+[00:04:13] right um and you're supposed to talk to
+[00:04:15] them. They will ask you a bunch of
+[00:04:16] questions based on your background, the
+[00:04:18] role, how good you are, you know, in
+[00:04:20] this specific um niche. Um and then
+[00:04:23] you're supposed to answer it. The final
+[00:04:24] thing is recorded and eventually the
+[00:04:26] recording is available. You are graded
+[00:04:27] by the AI and then recruiters can look
+[00:04:29] at your platform, your video and you
+[00:04:30] know decide whether or not to hire you.
+[00:04:32] Um Merkore initially was a hiring
+[00:04:34] platform. Now you know probably that's a
+[00:04:36] very small part of their business. Um
+[00:04:38] but this is the part that we're going to
+[00:04:40] focus on. um Google Meet like UI where
+[00:04:42] there is an AI interviewer on the right
+[00:04:44] um which could be video, could be just
+[00:04:45] audio with an avatar, could be a 3D
+[00:04:47] avatar that moves with audio. Um and
+[00:04:49] it's going to ask you a bunch of
+[00:04:50] questions based on your resume, your
+[00:04:52] experience, your background, and you're
+[00:04:53] supposed to answer it. Um and by the
+[00:04:55] end, you know, your recording will be
+[00:04:56] available to recruiters. Um they can,
+[00:04:59] you know, whatever look at your
+[00:05:00] interview and decide whether or not to
+[00:05:01] hire you or in this case, Merkore can,
+[00:05:02] you know, decide whether or not to hire
+[00:05:04] you for a specific role. So probably
+[00:05:07] there should be a recruiter dashboard as
+[00:05:08] well. Um, okay. You know, if someone
+[00:05:11] does want to hire, this is the call it
+[00:05:14] talent website that looks something like
+[00:05:16] this. There needs to be a recruiter
+[00:05:19] website as well
+[00:05:22] where recruiters are going to come and,
+[00:05:24] you know, look at all of your recordings
+[00:05:26] and see all the
+[00:05:28] talent that is currently available um to
+[00:05:30] hire from. Um so they'll see you know
+[00:05:33] whatever
+[00:05:36] her kirat's interview
+[00:05:40] in a specific niche you know could be
+[00:05:42] bio tech and they can decide on other
+[00:05:45] niches. Raman's interview if they click
+[00:05:47] on the interview they can see the
+[00:05:48] recording they can decide to hire them.
+[00:05:49] I think in mercor you can hire them
+[00:05:51] directly from Merkore mercotics a kicker
+[00:05:54] they handle compliance and salaries.
+[00:05:56] We're not going to do any of that. Our
+[00:05:57] primary focus is going to be this and
+[00:05:59] then you know a place where you can
+[00:06:00] admins can or recruiters can see the the
+[00:06:02] final video recordings. Um the
+[00:06:05] challenges in this are mildly immense
+[00:06:08] because there are a few moving parts. Um
+[00:06:10] I'll talk through all of them. Um the
+[00:06:11] first part is you know the first mild
+[00:06:13] challenge is when someone uploads their
+[00:06:16] resume. I I'll write them down on the
+[00:06:18] side here. Um
+[00:06:20] the if this is the architecture the
+[00:06:25] harder bits look something like this. Um
+[00:06:29] one which is like not as hard you know
+[00:06:32] mildly hard uh parsing the users's
+[00:06:35] experience from you know a PDF file u if
+[00:06:38] they have their GitHub then scraping
+[00:06:40] their GitHub if they have their LinkedIn
+[00:06:41] then scraping their LinkedIn whatever
+[00:06:43] links they have scraping all that data
+[00:06:44] and keeping that ready for the LM.
+[00:06:46] Number two, post start interview
+[00:06:49] process. When you do start the
+[00:06:50] interview, you know, things get tricky
+[00:06:52] here. Number one, um you basically need,
+[00:06:55] you know, the most standard jag you
+[00:06:56] might have heard of. Um the LLM is going
+[00:07:00] to start with asking a bunch of
+[00:07:01] questions. You need text to speech
+[00:07:03] because, you know, um the LLM based on
+[00:07:06] your background and whatever we scraped
+[00:07:07] is going to ask you the first question.
+[00:07:09] um you are going to hear that in some
+[00:07:12] sort of a speech um here inside the
+[00:07:14] browser which basically means you know
+[00:07:16] we definitely need some variation of
+[00:07:18] WebRTC um or not variation WebRTC
+[00:07:21] running inside the browser um then as
+[00:07:23] you listen to the question you're going
+[00:07:24] to answer it again which means you will
+[00:07:26] have speech but will eventually be
+[00:07:27] needed to convert it to text which will
+[00:07:29] be forwarded to mostly a small language
+[00:07:32] model not a very big language model um
+[00:07:33] because you know otherwise the latency
+[00:07:35] will be higher um these are the four
+[00:07:37] hard bits in building any voice agent
+[00:07:40] minus the video. If you actually want to
+[00:07:43] you know make this AI avatar actually
+[00:07:45] move and you know feel like a human then
+[00:07:47] probably I would add another thing over
+[00:07:49] here which would be real time video
+[00:07:52] generation which there are lesser ways
+[00:07:55] to self-host this if any um I can think
+[00:07:58] of a few approaches to make something
+[00:07:59] like this um but video models open
+[00:08:02] source ones are not as good compared to
+[00:08:04] text models speech to text text to page
+[00:08:06] um you can self-host and you know um
+[00:08:08] still get decently good out output Um
+[00:08:11] the same is not true for real-time
+[00:08:12] video. Um also realtime video if you do
+[00:08:14] use external providers like u hen
+[00:08:17] cartisia u is very expensive. Um it's
+[00:08:20] probably you know this is a random guess
+[00:08:23] but probably five times more u expensive
+[00:08:26] than this whole pipeline. So if for an
+[00:08:28] interview it takes $0.1 u for just a you
+[00:08:32] know voice interview it'll probably take
+[00:08:33] 10 times more like a dollar for
+[00:08:35] generating the video. Um, and I don't
+[00:08:37] think the output of the video is as, you
+[00:08:39] know, um, valuable. I don't think if I'm
+[00:08:41] giving an interview and I see a person
+[00:08:43] actually moving their face, I'm any, you
+[00:08:45] know, more scared to give the interview.
+[00:08:47] I think as long as you're receiving
+[00:08:48] voice, you're fine. Um, I mean,
+[00:08:49] honestly, I feel as long as you're
+[00:08:51] getting some text also, you're fine. Um,
+[00:08:53] as long as you're the questions are what
+[00:08:54] matter. Um, if they come in an audio
+[00:08:56] format format, fine. If they come in a
+[00:08:58] textual format, fine. Um, if they come
+[00:09:00] in a video, probably better. we're
+[00:09:01] probably not worth spending, you know,
+[00:09:04] 10x 20x more in terms of your costs. Um,
+[00:09:07] and hence we're probably going to skip
+[00:09:08] the real-time video generation part.
+[00:09:10] It's not too difficult because anyways,
+[00:09:12] you're going to depend on an external
+[00:09:13] provider like hijen. Um, and we can
+[00:09:15] discuss it towards the end. Um, if
+[00:09:16] you're going it'll be harder to write it
+[00:09:18] yourself or you know self-host it. All
+[00:09:20] of these we can self-host. We'll see if
+[00:09:22] we do that today or not. Um, but there
+[00:09:24] are like few approaches of doing speech
+[00:09:25] to text speech webc
+[00:09:28] running an AI or an LLM. Um we'll talk
+[00:09:32] about this next. What are the approaches
+[00:09:33] for creating a simple voice agent like
+[00:09:35] um if I want to call you know barbecq
+[00:09:38] nation today, if I do call barbecue
+[00:09:39] nation today, um there's an AI on the
+[00:09:41] other side and you know it helps me with
+[00:09:42] my bookings. Um the challenges there are
+[00:09:44] exactly the same. Um what are the
+[00:09:46] approaches that can be followed for any
+[00:09:48] general voice agent? That could be you
+[00:09:50] know an AI interviewing platform, a
+[00:09:51] concurge, a customer support you know
+[00:09:53] person on the other side, a sales rep,
+[00:09:55] so on and so forth. Um how would you do
+[00:09:57] this today? What are the pros and cons
+[00:09:59] of the various approaches and which
+[00:10:00] one's expensive, which one's cheaper?
+[00:10:01] Let's get into that next. Let's
+[00:10:02] understand the various approaches of
+[00:10:04] doing or creating a voice agent.
+[00:10:10] All right, let's discuss what is the
+[00:10:12] standard architecture of a voice agent
+[00:10:15] in case you want to build any sort of a
+[00:10:17] voice agent be it you know a concurge
+[00:10:19] that's picking up a real phone as well
+[00:10:21] um or you know a voice agent on your
+[00:10:23] website an interviewer like we're
+[00:10:25] building today. Um there are a few
+[00:10:27] approaches that you can follow. Um the
+[00:10:30] first approach is also known as the
+[00:10:31] cascade pipeline approach which is the
+[00:10:33] one that you would probably arrive at
+[00:10:34] from first principles. If you don't
+[00:10:36] understand what voice models are yet um
+[00:10:38] but you know what an LLM is if you've
+[00:10:40] done a little bit of speech to text text
+[00:10:41] to speech in the past. This is the first
+[00:10:43] you know first principles architecture
+[00:10:45] that you can think of that a browser or
+[00:10:47] a phone for that matter to would connect
+[00:10:49] to a web RTC server for a browser or a
+[00:10:51] SIP server for a real phone call where
+[00:10:54] the browser will be forwarding the audio
+[00:10:56] packets to the server. Um the format of
+[00:10:58] this pocket these packets depends on you
+[00:11:00] know whatever audio encoding algorithm
+[00:11:02] that your browser supports. Most
+[00:11:04] browsers today use opus. Do not confuse
+[00:11:07] this with you know um the clawed model
+[00:11:10] opus. Even a video sorry audio encoding
+[00:11:12] algorithm um from you know way before
+[00:11:14] 2020 um around that time I think it was
+[00:11:16] released um is also known as opus um
+[00:11:19] which is just the algorithm that you use
+[00:11:20] to encode the audio you don't
+[00:11:22] necessarily you know send the full audio
+[00:11:24] or video in a web RTC server you encode
+[00:11:26] it using a specific algorithm and that's
+[00:11:28] what you forward to a web RTC server
+[00:11:30] once you have that audio over here um
+[00:11:33] you basically need to do three things
+[00:11:34] right you need to convert the user's
+[00:11:36] audio um into text for example if the
+[00:11:38] user said hi my name is at um you need
+[00:11:41] to convert this into text and forward
+[00:11:44] that to an LLM. the LM is going to
+[00:11:45] respond back with you know whatever um
+[00:11:47] hi I am the concier service as at you
+[00:11:49] know XYZ uh restaurant um how can I help
+[00:11:52] you and then you need to convert that
+[00:11:54] text back to speech and send it to the
+[00:11:56] browser that's the high level of how um
+[00:11:58] you might think of building something
+[00:11:59] like this and there are many speech to
+[00:12:02] text algorithms um this should be ST not
+[00:12:04] SST that's what we used to learn in
+[00:12:06] school there are many speechtoext models
+[00:12:09] that you can self-host there are many
+[00:12:11] speech to text services um that you can
+[00:12:14] use which you know, usually very cheap.
+[00:12:16] Speech to text is cheaper compared to
+[00:12:18] text to speech. Generating audio is of
+[00:12:20] course more expensive compared to
+[00:12:21] generating text. And hence, you know, um
+[00:12:24] this part is usually not very expensive
+[00:12:26] and fairly commoditized. Go from deep
+[00:12:28] gram to an open source model to assembly
+[00:12:31] AI. You will not see a lot of you know
+[00:12:33] downsides. Um but the benefits that come
+[00:12:35] out of you know platforms like or
+[00:12:37] services like deep grammar and assembly
+[00:12:38] is um VAD and turn detection. Um these
+[00:12:42] are two things that we should probably
+[00:12:44] discuss a little bit. Vad uh what is the
+[00:12:46] full form? I keep forgetting. VA full
+[00:12:48] form voice activity detector I think
+[00:12:57] voice activity detection. Um
+[00:13:00] you can sort of work without this also.
+[00:13:01] But what this does is in case you know
+[00:13:03] from the browser you said something like
+[00:13:05] hi
+[00:13:08] my name is Akiraat. it sort of cuts out
+[00:13:10] the oomphs um or if there's some fan
+[00:13:12] noise in the background or if you're
+[00:13:14] cuffing. Um the purpose of a voice
+[00:13:17] activity detection is not just to detect
+[00:13:20] if there is some audio but if it is to
+[00:13:22] detect if it's relevant audio if it is
+[00:13:24] actual speech compared to cuffing
+[00:13:26] compared to a fan noise compared to a
+[00:13:27] dog barking. Um and hence it just cuts
+[00:13:30] down the net input that you're sending
+[00:13:31] to the speechtoext model. The speech to
+[00:13:33] text model only receives the relevant
+[00:13:35] speech and does not receive the dog you
+[00:13:38] know barking in the background. If you
+[00:13:39] know for a span of 2 seconds you're
+[00:13:40] thinking that the dog was barking, you
+[00:13:42] don't necessarily have to forward that
+[00:13:43] to the speechtoext model. Turn detection
+[00:13:47] is also something again you can do in
+[00:13:48] house. Same is true for VA. There are
+[00:13:50] open source models for this. But um if
+[00:13:53] you use something like deep grammar
+[00:13:54] assembly AI they sort of do it in-house
+[00:13:56] for you and hence you know it makes some
+[00:13:58] sense to depend on these services
+[00:13:59] considering they're not too expensive in
+[00:14:01] this whole pipeline. The most expensive
+[00:14:03] part over here is going to be speech to
+[00:14:04] text. Um which again I think I'm missing
+[00:14:07] something here. Um, and this is going to
+[00:14:10] be sorry this is going to be TDS.
+[00:14:14] The most expensive part over here is
+[00:14:15] going to be text to speech. Actually
+[00:14:17] converting the final LLM text into
+[00:14:19] speech. Um, here even if you depend on
+[00:14:21] external service, you're not, you know,
+[00:14:22] probably going to burn a lot of money.
+[00:14:25] Once you get back, you know, some text
+[00:14:27] from here. Hi there, my name is Harat.
+[00:14:29] Um, is when you need to and when turn
+[00:14:31] detection sort of kicks in and tells
+[00:14:32] you, okay, huh, this per user's turn has
+[00:14:33] probably ended. Is when you need to
+[00:14:35] start, you know, streaming to an LM. um
+[00:14:37] or sorry sending the full input to the
+[00:14:39] LM with the system prompt and streaming
+[00:14:40] the response back from it. As you get
+[00:14:42] the streamed response, you need to
+[00:14:43] immediately forward it to a texttospech
+[00:14:45] model um which is then you know finally
+[00:14:47] going to give you some sort of an audio
+[00:14:49] which you forward back again via WebRTC
+[00:14:51] to the browser. This is the first you
+[00:14:53] know architecture that you can think of
+[00:14:54] from first principles um that would
+[00:14:56] basically let you create a voice agent.
+[00:14:58] Um the problem as you can see over here
+[00:15:01] is number one there are a lot of moving
+[00:15:03] parts um which is you know mostly fine.
+[00:15:05] Um when I say moving parts I just mean
+[00:15:07] you're dependent on a lot of external
+[00:15:09] services. You can self-host most of
+[00:15:12] these. You can self-host a small model.
+[00:15:14] You can self-host um you know some open
+[00:15:16] source speech to text and text to speech
+[00:15:17] model. Um but generally you know open
+[00:15:20] source models will not be as good as a
+[00:15:21] self-hosted model. Maybe for speech to
+[00:15:23] text you can but for text to speech you
+[00:15:24] will use something like 11 Labs um for
+[00:15:26] you know the most crystal clear audio so
+[00:15:27] on and so forth. Um and hence um the
+[00:15:30] benefit of this approach is you can move
+[00:15:32] from one provider to another. If today
+[00:15:33] you know level labs releases a new model
+[00:15:35] you can use them but in the future you
+[00:15:36] know rubric comes with a new voice model
+[00:15:38] um or new text to speech model you might
+[00:15:40] want to move over to them and it makes
+[00:15:41] it very easy to you know flip from one
+[00:15:42] to another. Um in fact there are you
+[00:15:44] know orchestration um libraries like
+[00:15:48] lifekit if you have heard of it. LifeKit
+[00:15:50] was a a lot of things you know up until
+[00:15:52] a few years ago but recently their
+[00:15:54] prominent product in the voice market is
+[00:15:56] the lifekit agent SDK or life kit agents
+[00:16:00] I don't know what they call it um
+[00:16:02] which basically is a library that you
+[00:16:05] can use um that gives you a very clean
+[00:16:07] SDK for this pipeline if you want speech
+[00:16:10] to text LLM text to speech um you can
+[00:16:12] use live kit agents to you know make
+[00:16:13] your life very simple and by changing
+[00:16:15] one line of code you can move from deep
+[00:16:16] ground to assembly you can move from 11
+[00:16:18] labs to cartia so on and so forth. Um,
+[00:16:20] and if if you do want to go down this
+[00:16:22] route, you'd probably depend on them um
+[00:16:24] as your orchestration layer. Again, they
+[00:16:26] don't host any models. Um, they simply
+[00:16:28] let you move from one model to another.
+[00:16:30] They're an orchestration layer in the
+[00:16:31] middle, a library um that makes it very
+[00:16:33] easy to, you know, completely go through
+[00:16:35] this pipeline. Um, but what are the
+[00:16:36] downsides of this pipeline? Um, the real
+[00:16:40] real big downside, the only real
+[00:16:42] downside is u going to be slower
+[00:16:44] compared to another approach that we're
+[00:16:46] going to talk about very soon. But here
+[00:16:47] you of course are going to you know step
+[00:16:49] one and then step two and then step
+[00:16:51] three sequentially. Um and hence you
+[00:16:54] know you would see higher latency
+[00:16:55] compared to um something else. What that
+[00:16:58] something else is we'll see very soon.
+[00:16:59] But does this sort of work? It works. Do
+[00:17:01] a lot of companies use this? Yes. Can we
+[00:17:02] use this today? We probably can. Um is
+[00:17:04] this easy to implement with life agents?
+[00:17:06] Fairly easy to implement. Without them
+[00:17:07] also you know you just write the
+[00:17:08] orchestration layer yourself. Um and you
+[00:17:10] know you can get state-of-the-art speech
+[00:17:12] to text inference and text to speech um
+[00:17:15] depending on what models you're using um
+[00:17:17] and you know what external services
+[00:17:18] you're dependent on. We're not doing
+[00:17:20] this today though. Let's discuss another
+[00:17:23] way to do the same thing which is voice
+[00:17:25] models. Even though this looks like
+[00:17:27] voice models, it isn't. This is like
+[00:17:29] three different models. One speechto
+[00:17:30] text model, one inference model or
+[00:17:32] textto text model and one texttospech
+[00:17:34] model. What if the model itself was
+[00:17:39] trained on voice to voice? What if
+[00:17:42] during the training of the model um
+[00:17:45] whatever model this is um the inputs
+[00:17:48] were voice and the output was voice in
+[00:17:49] that case um you know if your browser
+[00:17:52] sends you a bunch of audio you can
+[00:17:53] forward that as input to the voice model
+[00:17:55] itself and it can output voice um for
+[00:17:57] you. So all these three steps sort of go
+[00:18:00] away. There is no orchestration that is
+[00:18:02] needed. The model itself is powerful
+[00:18:03] enough to understand you know incoming
+[00:18:06] audio and output output outgoing audio
+[00:18:08] which is of course if you you know think
+[00:18:10] from first principles faster compared to
+[00:18:12] doing something like this uh you know a
+[00:18:14] cascaded sort of an approach. Everything
+[00:18:16] happens at the model layer. It does not
+[00:18:18] mean okay the voice model is internally
+[00:18:20] doing these three things. It's just that
+[00:18:22] the model is trained itself in a way
+[00:18:24] that the inputs were also audio and
+[00:18:26] output is also audio. A lot of times
+[00:18:28] these voice models are also multimodal
+[00:18:29] which means you can actually send you
+[00:18:32] know some sort of a text or an image or
+[00:18:35] expect the voice model to do tool calls
+[00:18:37] in the middle. Um so it's not just voice
+[00:18:39] to voice if you look at it. It's you
+[00:18:40] know voice plus image plus text to voice
+[00:18:42] plus text. Uh that's what you you know
+[00:18:44] you would expect out of a voice model.
+[00:18:46] Um is this more expensive? It is. Um is
+[00:18:49] it significantly more expensive? It
+[00:18:50] isn't. It's like 30 40% more expensive
+[00:18:52] for you know a standard call that you
+[00:18:54] might do. This is the approach that
+[00:18:57] we're going to follow today. Um, and
+[00:18:59] this is the exact approach that OpenAI's
+[00:19:01] realtime audio follows. Um, it also
+[00:19:04] makes the developers life much easier
+[00:19:05] rather than maintaining three different
+[00:19:07] pipelines. Even though you know with
+[00:19:08] LifeK it's not that difficult. still uh
+[00:19:10] you know there's there's three services
+[00:19:12] that you have to go to put credits in
+[00:19:14] there create API keys so on and so forth
+[00:19:16] compared to if you use openAI's
+[00:19:18] real-time audio um it basically is a
+[00:19:20] voice model and hence you know you can
+[00:19:22] do everything um that we've discussed in
+[00:19:24] architecture number two um and hence the
+[00:19:26] the code that we have to write is much
+[00:19:28] cleaner much lesser is it more expensive
+[00:19:30] it is is it faster yes it is faster
+[00:19:31] that's what we're going to do today they
+[00:19:33] also released a new model recently um
+[00:19:35] open air realtime 2 so we can also you
+[00:19:37] know experiment with that I have $5 of
+[00:19:39] credits right Now here um and you know I
+[00:19:41] think that'll be enough for you know us
+[00:19:42] to go through today's video. Um there is
+[00:19:45] one other you know problem with using
+[00:19:47] providers like these or voice models
+[00:19:48] which is it's very hard to move off from
+[00:19:50] them to a different provider. There's no
+[00:19:52] you know oneclick replacement. Every
+[00:19:54] voice model has it has its own set of um
+[00:19:56] tools SDKs libraries um and
+[00:19:59] architectures. We'll discuss some of
+[00:20:00] these today. Um, but long story short,
+[00:20:03] if you do depend on OpenAI's real-time
+[00:20:05] audio, it'll be harder for you to move
+[00:20:07] off of it in the future without some
+[00:20:09] engineering effort. Cool. Let's discuss.
+[00:20:12] Even inside this, there are a few
+[00:20:13] architectures of building what we want
+[00:20:15] to build. What we want to build is an
+[00:20:16] interview platform. That means number
+[00:20:18] one, users are going to come interview.
+[00:20:20] Number two, after the interview is done,
+[00:20:22] um, we also have to give them, you know,
+[00:20:24] some sort of a score rating, dump their
+[00:20:27] video somewhere. There are like five
+[00:20:28] different things we have to do compared
+[00:20:29] to a simple conversation. Um so let's
+[00:20:31] understand what that is. Um and let's
+[00:20:33] understand the various architectures at
+[00:20:35] least on the voice AI side of what we're
+[00:20:37] building today. Let's get into that
+[00:20:39] next. The architecture of what we are
+[00:20:40] building.
+[00:20:44] All right. Given our problem statement
+[00:20:46] which is a website where users come um
+[00:20:49] and give an interview. What we want
+[00:20:51] especially if you're depending on OpenAI
+[00:20:53] is an architecture that looks something
+[00:20:54] like this. At least from first
+[00:20:55] principles this is where we arrive once
+[00:20:57] we go through their docs. Um what we
+[00:20:59] want is the browser to directly connect
+[00:21:01] to OpenAI. But of course we can't really
+[00:21:03] put our OpenAI u you know API keys
+[00:21:06] inside the browser and hence there is
+[00:21:08] one extra step of the browser talking to
+[00:21:10] our back end which actually stores our
+[00:21:12] OpenAI key. Um and the back end
+[00:21:13] returning an FML token a token that is
+[00:21:15] only valid once. Um it we probably can
+[00:21:19] get how long the call is going to be
+[00:21:20] based on this token. I have not really
+[00:21:21] gone through the docs but I would assume
+[00:21:23] um you can add you know a bunch of
+[00:21:24] checks on this token so that it's not
+[00:21:25] exploited. Um once it reaches the
+[00:21:28] browser the end user can talk to an
+[00:21:29] OpenAI server directly via WebRTC. There
+[00:21:32] is video that audio that goes from here
+[00:21:34] to here. There is audio that is returned
+[00:21:35] from here to here. If you understand
+[00:21:36] fairly basic WebRTC if you have created
+[00:21:38] peer connections in the past um you
+[00:21:40] should be able to write this code in
+[00:21:42] less than 5 minutes. Um and have
+[00:21:43] everything up and running. This approach
+[00:21:45] is mostly fine. Um and you know probably
+[00:21:47] for most cases it might work for us
+[00:21:49] though it might be a little tricky. Um
+[00:21:51] why? Because number one the pros are
+[00:21:54] there are direct webd connections
+[00:21:56] between the browser and the and openi
+[00:21:57] and hence you know we're not sitting in
+[00:21:58] the middle. There's no no media that is
+[00:22:00] going through us. So our servers can be
+[00:22:02] fairly lightweight. There's no infra
+[00:22:03] cost that comes to us. Um and hence it
+[00:22:05] is faster also if you proxy the audio
+[00:22:07] through our back end for whatever
+[00:22:08] reason. Of course our infra cost will be
+[00:22:10] higher and it'll be slower. There will
+[00:22:12] be an extra hop versus if the user is
+[00:22:14] directly connected to OpenAI. Open is
+[00:22:16] you know it has uh
+[00:22:20] what is the right word for this? Uh
+[00:22:22] squeezed all the performance that it can
+[00:22:24] through you know um if you go through
+[00:22:26] their blog post you'll see this um
+[00:22:28] through something called edge
+[00:22:29] transceivers. So basically if the
+[00:22:31] browser talks to a very close we RTC
+[00:22:33] server u and from there you know
+[00:22:35] eventually the audio connection ends
+[00:22:37] over there and there is a different
+[00:22:38] format that the audio goes from the web
+[00:22:40] RTC server to the voice model. Um but
+[00:22:43] they've squeezed all the performance
+[00:22:45] when it comes to you know you connecting
+[00:22:46] to an OpenAI server compared to you know
+[00:22:48] the browser connecting to your back end
+[00:22:50] and then going to an open air server so
+[00:22:51] on and so forth. That's the pros. Uh the
+[00:22:54] cons are system prompts need to be on
+[00:22:56] the client. Um since the browser is
+[00:22:58] directly connecting to the server um the
+[00:23:01] browser is going to initialize the voice
+[00:23:03] agent. Um and hence the system prompt
+[00:23:06] will be in the browser which is a
+[00:23:07] problem because uh then it can be
+[00:23:09] manipulated. the user can just change
+[00:23:11] the system prompt to be give me 10 out
+[00:23:13] of 10 marks something like that. Um and
+[00:23:15] hence you know this is not safe. Um
+[00:23:17] that's one and two um we also can't get
+[00:23:19] a full summary of the conversation since
+[00:23:21] our server never really reate the
+[00:23:23] conversation. The conversation never
+[00:23:24] reached our back end. Um we don't know
+[00:23:27] during the interview post the interview
+[00:23:28] how the interview went. It is a great
+[00:23:30] end to-end experience for the user but
+[00:23:32] there's no hooks that we have in the
+[00:23:34] middle to read the interview to
+[00:23:36] understand how it's going and after the
+[00:23:37] interview process the user's you know
+[00:23:39] whatever um score and give them a score
+[00:23:41] out of 10.
+[00:23:43] How can we fix this? Um there are a
+[00:23:45] bunch of approaches that I thought of.
+[00:23:46] One was you know actually creating a web
+[00:23:48] RTC server over here and the browser
+[00:23:50] connecting to us us connecting to OpenAI
+[00:23:52] up and the voice being relayed through
+[00:23:54] us. This way we will have access to the
+[00:23:56] full recording also which is you know
+[00:23:57] another feature that we need right we
+[00:23:58] need to record the full conversation so
+[00:24:01] people can come back later and and read
+[00:24:03] through it and if you add an extra hop
+[00:24:04] if the browser connects to our WebRTC
+[00:24:06] server and our WebRTC server connects to
+[00:24:09] the OpenAI WebRTC server as a WebRTC
+[00:24:11] client um if you add an extra hop like
+[00:24:14] this all the media goes through your
+[00:24:16] server in the middle. The downsides you
+[00:24:18] have to you know write your own WebRTC
+[00:24:20] servers and scale them. The upside the
+[00:24:22] audio is always flowing through your
+[00:24:24] server so you can record it. Um and
+[00:24:25] hence you know the recording part is
+[00:24:27] sorted automatically. Um there are pros
+[00:24:29] and cons to doing this. The cons are
+[00:24:31] it'll be slower. The pros are um you
+[00:24:32] know your recording is sorted out of the
+[00:24:34] box and also after the interview um you
+[00:24:36] can always you know evaluate the user's
+[00:24:39] score by running some sort of a speechto
+[00:24:41] text model over here and summarizing the
+[00:24:44] the full conversation.
+[00:24:46] I did not go with this approach even
+[00:24:48] though it's more technically
+[00:24:48] challenging. So probably would have been
+[00:24:50] more fun to code. Um writing our own you
+[00:24:52] know proxy between OpenAI servers and
+[00:24:55] browsers. Um I thought of you know few
+[00:24:57] other approaches. You know what really
+[00:24:58] is the problem with the first approach
+[00:24:59] it is that system prompt needs to be
+[00:25:00] over here and you can't get the full
+[00:25:01] summary. And most probably open has
+[00:25:03] solved this. Um after a lot of digging I
+[00:25:05] realized they have but before we reach
+[00:25:07] the final architecture um another thing
+[00:25:09] that you might think of is sketch. So
+[00:25:10] the problem is we can't get a full
+[00:25:12] summary which we need. Um so why can't
+[00:25:14] you know after the conversation has
+[00:25:15] ended I can just you know run some sort
+[00:25:17] of a speech to text model over here or
+[00:25:19] probably keep on getting text from openi
+[00:25:21] as well of the full conversation um and
+[00:25:23] just dump the full conversation to the
+[00:25:24] back end. I hope you understand the
+[00:25:26] problem with this. The problem is the
+[00:25:27] client can just manipulate the
+[00:25:28] conversation right the final you should
+[00:25:30] never trust your client to send you
+[00:25:33] whatever their their conversation
+[00:25:34] history they'll just change the
+[00:25:35] questions and answers to be the simplest
+[00:25:36] ones. Um and hence
+[00:25:39] I you know after a bunch of digging uh
+[00:25:42] landed on this blog post by OpenAI which
+[00:25:44] is web hooks and serverside controls um
+[00:25:47] which you know again this is not a use
+[00:25:48] case for us almost everyone wants the
+[00:25:50] conversation summary almost no one wants
+[00:25:52] K their system prompt resides in the
+[00:25:54] browser um and hence realtime audio
+[00:25:56] allows clients to connect directly to
+[00:25:58] the API server by WebRTC or SIP SIP for
+[00:26:01] phone calls WebRTC for browsers or
+[00:26:02] mobile apps. Um however you'll most
+[00:26:04] likely want tool use number one
+[00:26:06] something we didn't talk about something
+[00:26:08] we might not need today but you might
+[00:26:09] want you tool use and in these case also
+[00:26:11] tools should exist on your server and
+[00:26:13] not the browser and other business logic
+[00:26:15] to reside on your application server to
+[00:26:17] keep this logic private and client
+[00:26:18] agnostic. We do want our system prompt
+[00:26:20] to be on the server and not the client.
+[00:26:22] Keep tool use business logic and other
+[00:26:24] details secure on the server side by
+[00:26:26] connecting over a sideband. Um so
+[00:26:28] they've already fixed this problem by
+[00:26:29] introducing something called sidebands
+[00:26:31] um which is a basically another web
+[00:26:34] socket connection in this case um for
+[00:26:36] both zip and webtc connections a web
+[00:26:38] soocket connection that exists
+[00:26:40] parallelly from your back end to the
+[00:26:42] open server. So the user is talking to
+[00:26:45] the OpenAI web RRTC server and as things
+[00:26:48] are happening over here as the
+[00:26:49] conversation is progressing as um you
+[00:26:51] know the user um says five things the
+[00:26:55] model responds with 10 things all of
+[00:26:57] this you can listen to from the back end
+[00:26:59] once the user connects your backend can
+[00:27:01] push the user's context and the system
+[00:27:03] prompt to the open server through a
+[00:27:05] websocket connection rather than it
+[00:27:07] coming from the browser so the browser's
+[00:27:09] responsibility is simple simply connect
+[00:27:11] to the open server and Everything else,
+[00:27:13] the summary of the conversation, the
+[00:27:16] system prompt, the tools in case we have
+[00:27:18] many, we might not today, but even if
+[00:27:20] you do have any tools will exist over
+[00:27:22] here on the back end and your open AI
+[00:27:25] server will talk to your back end
+[00:27:26] directly. That way the user has no way
+[00:27:28] to manipulate anything in the middle.
+[00:27:30] Um, and you also have you know the full
+[00:27:31] conversation history by the end on the
+[00:27:33] basis of which you can evaluate whatever
+[00:27:35] you want. The pros, the back end can
+[00:27:37] listen to all the events of the
+[00:27:38] conversation. So you know if they feel
+[00:27:39] like the user is trying to manipulate u
+[00:27:41] the interview or the user is just
+[00:27:42] cheating then you can just end the
+[00:27:44] interview early. The system prompt can
+[00:27:45] be sent to the back end from the back
+[00:27:48] end to openai um through this sideband
+[00:27:51] websocket connection back open s you
+[00:27:55] don't have to you know uh send it from
+[00:27:57] the front end. Um so this seems like the
+[00:27:59] right architecture. I'm assuming almost
+[00:28:01] everyone uses sidebands you know any
+[00:28:03] voice agent that you're creating with
+[00:28:04] OpenAI real time you probably want to
+[00:28:06] you know use something like this. you
+[00:28:08] probably want some control on your back
+[00:28:09] end. Um, and this is also a slightly
+[00:28:11] more complicated even though not too
+[00:28:12] complicated of a prompt statement to
+[00:28:14] solve. Um, even though it introduces a
+[00:28:17] bunch of infra challenges like since
+[00:28:19] this is you know a persistent websocket
+[00:28:21] connection um and you know the browser
+[00:28:24] has this voice call going on um while
+[00:28:26] the call is going on for let's say 10
+[00:28:28] minutes you can't really stop this
+[00:28:29] server. So your your servers can't be
+[00:28:31] super ephemeral. Um you can't use
+[00:28:33] Kubernetes for your servers because if
+[00:28:34] you do you know it shuts down restarts
+[00:28:37] your servers or pods you know very
+[00:28:38] actively. Um not very actively but from
+[00:28:40] time to time. Um you need some sort of a
+[00:28:42] draining logic before your servers you
+[00:28:43] know die. Um and hence it makes the back
+[00:28:45] end slightly stateful. Um but nothing
+[00:28:48] you know you know that is a solvable
+[00:28:50] problem and you know an old problem from
+[00:28:52] before. Um this seems like the only
+[00:28:54] architecture we can use right now um to
+[00:28:56] build what we want to build and hence
+[00:28:57] this is what we're going to follow. Uh I
+[00:29:00] think now we can get right into the
+[00:29:02] code. Um I don't think anything else is
+[00:29:05] left to be discussed. I have not used
+[00:29:08] the real-time API at all. Um you know I
+[00:29:10] might just be missing something and we
+[00:29:12] might have to change the architecture.
+[00:29:13] But for now I think this is what we'll
+[00:29:14] follow. Let's start off by building the
+[00:29:17] first layer. um which is you know uh a
+[00:29:20] front end where user comes uploads their
+[00:29:23] resume um and we parse the resume and
+[00:29:26] put that context into you know some sort
+[00:29:28] of a database the first part which is
+[00:29:31] also like slightly difficult um of
+[00:29:33] building something like this um and then
+[00:29:34] we'll get into the voice layer and start
+[00:29:36] to code this. Let's get into that next.
+[00:29:37] Let's initialize a project.
+[00:29:41] All right, one last thing actually
+[00:29:42] before we get into the code. I totally
+[00:29:44] forgot about one important component of
+[00:29:46] building what we're building today which
+[00:29:48] is that we need to actually scrape the
+[00:29:51] user's GitHub and LinkedIn. Eventually
+[00:29:53] our website is going to look something
+[00:29:54] like this where a user is going to come
+[00:29:57] their LinkedIn pays their GitHub click
+[00:29:58] on start interview and before we
+[00:30:00] actually start the interview before we
+[00:30:01] get into the voice agent what we need to
+[00:30:03] do is scrape everything we can from
+[00:30:05] their LinkedIn about their experience
+[00:30:07] and their GitHub about their projects so
+[00:30:09] that the AI has context on what
+[00:30:10] questions to ask. If you look at Merkor,
+[00:30:12] they do take your resume as an input and
+[00:30:14] ask you questions based on your past
+[00:30:16] experiences. The same thing is something
+[00:30:17] we have to do and hence um
+[00:30:20] this might seem like a fairly simple
+[00:30:22] problem to solve but LinkedIn makes it a
+[00:30:24] little bit harder. Um every website has
+[00:30:27] their own policies around scraping and
+[00:30:29] LinkedIn does not you know promote
+[00:30:31] scraping as much so does Twitter like
+[00:30:32] Twitter is also not the best platform if
+[00:30:34] you want to scrape it. um they do
+[00:30:36] provide APIs that are extremely
+[00:30:37] expensive and hence scraping becomes a
+[00:30:39] challenge for LinkedIn. For GitHub it is
+[00:30:41] not. So if the user comes and gives us
+[00:30:43] their GitHub and LinkedIn URL, the first
+[00:30:45] thing we do when they click on start
+[00:30:46] interview is hit GitHub um on
+[00:30:48] api.github.com and scrape everything we
+[00:30:50] can about the user including their
+[00:30:52] repositories, the star information, um
+[00:30:54] the number of collaborators, so on and
+[00:30:56] so forth. So we have some context around
+[00:30:58] what they've built. LinkedIn though, um
+[00:31:00] there is no API that you can reverse
+[00:31:02] engineer and hit. The only way to scrape
+[00:31:05] LinkedIn is to actually open LinkedIn
+[00:31:06] inside a browser and then try to scrape
+[00:31:09] as much as you can about the user's
+[00:31:10] experience. And this is why there are a
+[00:31:12] lot of businesses built around, you
+[00:31:13] know, LinkedIn and Twitter scrapers
+[00:31:14] because they're just harder to build
+[00:31:16] inhouse. But today, we're going to use
+[00:31:20] data impulse, which is also the sponsor
+[00:31:22] of today's video, to proxy our requests
+[00:31:24] to LinkedIn. This is like a standard use
+[00:31:26] case you'd find for proxies which is um
+[00:31:29] if there is a website that is hard to
+[00:31:31] scrape which is LinkedIn which is going
+[00:31:32] to you know rate limit you do a bunch of
+[00:31:34] bot detection there are like 10
+[00:31:35] different strategies you have to use to
+[00:31:37] ensure you're able to scrape data from a
+[00:31:39] website. Um one such strategy is
+[00:31:41] proxying your request from different
+[00:31:44] servers around the world rather than
+[00:31:45] sending a direct request from your
+[00:31:47] backend. If you do send a direct request
+[00:31:49] from your backend at some point very
+[00:31:51] early, you're going to get very limited.
+[00:31:53] But what we'll do is rather than opening
+[00:31:55] uh the browser on linkedin.com/hk
+[00:31:58] from our back end so that the IP that
+[00:32:00] LinkedIn sees is ours, rather than doing
+[00:32:02] that, we're going to send that request
+[00:32:04] through a proxy. So every time LinkedIn
+[00:32:06] sees a different URL, a different IP,
+[00:32:09] sorry, um of where the request is coming
+[00:32:11] from and hence we don't get rate
+[00:32:12] limited. There are a bunch of other use
+[00:32:14] cases of you know proxy service but this
+[00:32:17] is the one that you'll use if you want
+[00:32:18] to um scrape websites which today's like
+[00:32:21] one big use case for a lot of companies
+[00:32:23] in fact a company that hires through us
+[00:32:25] valance um hired two data engineers
+[00:32:27] whose job was exactly this which was
+[00:32:30] making sure how best can you scrape
+[00:32:32] websites including you know avoiding
+[00:32:34] rate limits bot protection things like
+[00:32:36] these captures um and making sure you
+[00:32:38] can actually read the data. I was just
+[00:32:41] going through data impulse talks and I
+[00:32:42] realized they do have docs around how
+[00:32:44] can you make data impulse work with
+[00:32:46] playright. So that's exactly what we're
+[00:32:47] going to do. What we're going to do is
+[00:32:49] once a user comes and clicks on start
+[00:32:50] interview hit github on api.github.com
+[00:32:53] and use the code that we saw over here
+[00:32:56] to open a browser using playright but
+[00:32:58] proxy our request through data impulse
+[00:33:00] so that we don't get rate limited. That
+[00:33:02] is also you know one big thing we have
+[00:33:04] to do before we actually get into the
+[00:33:06] voice layer. Given this context let's
+[00:33:08] get into the codebase. Let's start by
+[00:33:10] coding maybe a very basic front end, an
+[00:33:13] endpoint, a basic endpoint that is going
+[00:33:15] to take these two inputs um and gather
+[00:33:17] all the data from GitHub and LinkedIn
+[00:33:19] and then we'll see how can we summarize
+[00:33:20] that data um and have everything ready
+[00:33:24] in the context before we actually get
+[00:33:26] into the voice layer. Let's get into
+[00:33:27] that next. Let's build this part of the
+[00:33:29] codebase.
+[00:33:33] All right, let's kick things off by
+[00:33:35] initializing a fresh uh turbo repo. Most
+[00:33:38] of our code is going to be in Typescript
+[00:33:39] if not all of it. Uh probably all of it.
+[00:33:43] Um so let me create a new project called
+[00:33:46] interview mercore.
+[00:33:49] Let me initialize a new turbo repo by
+[00:33:52] running bunx create turbo at the rate of
+[00:33:55] latest. I use bun these days. I don't
+[00:33:57] know what you guys are using but would
+[00:33:59] urge everyone to probably move over to
+[00:34:02] bun sooner than later.
+[00:34:06] Let me also open this in cursor.
+[00:34:20] There you go. I have cursor which is
+[00:34:22] which has this project running.
+[00:34:24] And while it installed the dependencies,
+[00:34:26] let's quickly look at the apps that we
+[00:34:28] have. We have two front ends. Let me get
+[00:34:30] rid of one of them which is the docs
+[00:34:32] front end. Let's have one front end. And
+[00:34:35] eventually we're going to need a back
+[00:34:37] end. I think that's good enough, right?
+[00:34:38] This is like not as big a project to
+[00:34:43] follow through on. So I think backend
+[00:34:45] web. Let me quickly go to apps/backend
+[00:34:50] and do a bun in it over here. And I
+[00:34:53] think by default the front end would be
+[00:34:56] next.js. I'm just going to stick to I
+[00:34:58] mean you know what either is fine. Next
+[00:35:01] is fine. Um,
+[00:35:03] React is fine, but I'm just going to
+[00:35:06] keep things simple with React. So, I'm
+[00:35:08] going to create another folder called
+[00:35:09] front end. Do a bun in it over here and
+[00:35:12] select React as the library and shad CN
+[00:35:16] plus Tailwind as you know the two
+[00:35:18] frameworks that we're going to need for
+[00:35:19] styling. And that's pretty much it. Now,
+[00:35:22] we have app/backend where we're going to
+[00:35:24] write our backend code. App/rontend
+[00:35:25] where we're going to write our front end
+[00:35:27] code. Our front end for now is going to
+[00:35:29] be pretty simple, right? Let me get rid
+[00:35:31] of all the code that exists over here.
+[00:35:37] And we're going to have, as you
+[00:35:39] remember,
+[00:35:41] two input boxes and a button. So, man,
+[00:35:45] has it been a lot of time since I've
+[00:35:46] written front end, but let me uh let me
+[00:35:50] try to write some tailwind again. We
+[00:35:51] basically need them in the center of the
+[00:35:52] screen. So, you know, uh since we do
+[00:35:54] have tailwind, I want this to be h
+[00:35:58] screen wreen. And that means take the
+[00:36:00] full width and height. Uh flex uh
+[00:36:04] justify
+[00:36:09] center align. This one I don't remember
+[00:36:12] for vertical alignment. Uh align center
+[00:36:14] I think. Let's see. Hi there. Or let me
+[00:36:17] just add two input boxes. Um
+[00:36:20] one input box, another input box
+[00:36:22] followed by a button. Um which has you
+[00:36:25] know start interview something of that.
+[00:36:28] sorts over here.
+[00:36:31] Let's see uh if this looks good or bad.
+[00:36:36] Let me do a bundev inside the front end.
+[00:36:38] Let me go to local col 3000. And boy, I
+[00:36:41] see zero styles. Uh
+[00:36:44] I think I have to import
+[00:36:49] index. CSS some CSS. Uh let's see.
+[00:36:56] uh
+[00:36:57] styles/global.t CSS. So, import
+[00:37:01] styles/
+[00:37:03] uh global
+[00:37:07] dot CSS. And now refresh. There we go.
+[00:37:11] It looks prettier, but it's still not
+[00:37:14] horizontally aligned because align
+[00:37:15] center is probably incorrect. So, align
+[00:37:18] items
+[00:37:19] center tailwind.
+[00:37:23] uh items center is the class that we
+[00:37:26] needed and not align center. And now
+[00:37:29] hopefully it is vertically and
+[00:37:32] horizontally aligned. Um still are a few
+[00:37:35] things to fix. Um, I would give this a
+[00:37:39] placeholder
+[00:37:43] of LinkedIn
+[00:37:46] URL and this a placeholder of whatever
+[00:37:50] uh, GitHub URL and then this needs to be
+[00:37:54] center aligned. So divs class name equal
+[00:37:57] to uh flex justify center
+[00:38:03] and this button should be centrally
+[00:38:05] aligned and padding all around. So class
+[00:38:08] name equal to p d-4 and just copy that
+[00:38:12] over to this guy and maybe this guy p-4.
+[00:38:17] All right. Um,
+[00:38:27] div class last name equal to P-4.
+[00:38:32] And then some more padding on the one
+[00:38:34] below.
+[00:38:39] There you go. Uh, decentish. Not great.
+[00:38:42] you know, need some sort of a header
+[00:38:43] here u that says uh I know text
+[00:38:51] uh
+[00:38:53] interview
+[00:38:55] AI interview
+[00:38:57] kickstart I don't know whatever the
+[00:38:58] title is uh
+[00:39:03] how do you text in shad CN uh let's see
+[00:39:06] typography
+[00:39:08] shad cn and
+[00:39:12] something like this. We need uh
+[00:39:16] view code.
+[00:39:19] I guess I'll just copy this. Seems like
+[00:39:21] there's no typography component as such,
+[00:39:24] but this works for me.
+[00:39:29] And now hopefully there you go.
+[00:39:32] Decentish AI interview kickstart. Paste
+[00:39:34] your LinkedIn URL. Paste your GitHub
+[00:39:37] URL. And then once you're done with
+[00:39:39] both, we're going to send a request to
+[00:39:40] the back end to kickstart the interview
+[00:39:42] and then redirect the user to a
+[00:39:43] different component. Uh so I mean
+[00:39:46] ideally you know add routing over here.
+[00:39:49] Add use react query to hit the back end.
+[00:39:51] Since the front end is very simple at
+[00:39:52] the moment I am just keeping things a
+[00:39:53] little too simple. I'm going to add two
+[00:39:56] components. One called uh form.tsx and
+[00:40:00] one called interview.tsx. And you'll
+[00:40:03] just flip through both of them based on
+[00:40:04] you know whether the interview has
+[00:40:06] started or not. And then eventually we
+[00:40:08] probably need like a result.tsx
+[00:40:11] once once the thing is done. Let's start
+[00:40:14] off with
+[00:40:17] moving all the code that I had here
+[00:40:21] over to uh form.tsx.
+[00:40:26] So export function form
+[00:40:30] return this and then
+[00:40:35] copy these two imports paste them here.
+[00:40:43] There we go. Uh that should do it. And
+[00:40:45] then
+[00:40:47] second thing we need is uh this guy is
+[00:40:51] simply going to render the form
+[00:40:54] component. Now the front end will still
+[00:40:56] look the same. Uh but now the form is
+[00:40:58] rendered initially and when you click on
+[00:41:00] the button you know you move to the
+[00:41:01] other thing. So let's add some stat
+[00:41:02] state variables here. const uh you know
+[00:41:06] uh page comma set page equal to use
+[00:41:09] state uh
+[00:41:14] form or interview or result. You might
+[00:41:19] be in one of three states and you kick
+[00:41:20] things off with the form state. Um
+[00:41:24] and if page is equal to form
+[00:41:29] is when we render this. Again ideally
+[00:41:32] use something like uh
+[00:41:41] react router for routing. I'm just not
+[00:41:42] you know I'm just complicating things
+[00:41:44] lesser and doing this. Um if it is
+[00:41:47] interview then render the interview
+[00:41:49] component
+[00:41:53] which I'm going to add here.
+[00:42:09] Oh my bad.
+[00:42:12] My bad here as well. All right. Uh
+[00:42:16] and then lastly, if the page is results,
+[00:42:21] then simply render the result page,
+[00:42:25] which I'm going to add here. Just going
+[00:42:28] to copy interview, paste it here, and
+[00:42:30] replace this with result. Go back to
+[00:42:33] app.tsx. Paste
+[00:42:37] result here. Cool. Now, um when the user
+[00:42:40] clicks on the button, what needs to
+[00:42:41] happen? Um, I think that should
+[00:42:45] man yeah I mean honestly it just makes
+[00:42:48] sense to add react router the front will
+[00:42:50] just get ugly which you know I don't
+[00:42:52] love but
+[00:42:54] uh but yeah um let's just keep it ugly I
+[00:42:57] guess it's fine um when you click on the
+[00:43:00] button a few things should happen
+[00:43:01] firstly let's add two state variables
+[00:43:03] for GitHub
+[00:43:08] set GitHub equal to use create
+[00:43:12] empty and the same is true for LinkedIn.
+[00:43:18] I mean react query and uh you know react
+[00:43:22] router exists for a reason. So you
+[00:43:23] should use them. Just because I'm being
+[00:43:24] lazy doesn't mean you should be lazy as
+[00:43:26] well. Uh
+[00:43:30] there you go. Um, and now what I'm going
+[00:43:33] to do is input on change equal to
+[00:43:38] set GitHub e.target dot value and then
+[00:43:43] the same is going to be true over here.
+[00:43:46] This is going to be GitHub. This is
+[00:43:47] going to be LinkedIn.
+[00:43:52] uh add a function called
+[00:43:56] onsubmit
+[00:43:57] whose job is you know whenever you click
+[00:43:59] on this button
+[00:44:02] it gets called
+[00:44:07] and you know it job is to hit the back
+[00:44:09] end um again if you really think about
+[00:44:11] it you know add tpc in here use eliciajs
+[00:44:14] add end to end type safety which we're
+[00:44:15] not right now there's a lot of full
+[00:44:17] stacky things that you can do here that
+[00:44:18] are better than what I'm doing I'm just
+[00:44:20] building the most you know native naive
+[00:44:22] version without thinking too much about
+[00:44:23] it. If not GitHub or not LinkedIn, then
+[00:44:27] you know simply
+[00:44:29] I'm sure there's like toasts in Shad CN.
+[00:44:33] Let's see. Uh
+[00:44:36] oh, sorry, wrong one. This one toast.
+[00:44:39] Oh, there we go. There are toasts uh
+[00:44:44] have been depreciated. The S component
+[00:44:45] is instead used. All righty. um
+[00:44:54] bun add soner and then
+[00:44:59] when you click on it toast with whatever
+[00:45:02] so in our case we're going to toast the
+[00:45:04] user with uh please provide valid you
+[00:45:08] know whatever please provide valid
+[00:45:11] GitHub
+[00:45:12] and LinkedIn URLs ideally you know you
+[00:45:15] want to do
+[00:45:17] more
+[00:45:19] add more validation here to ensure
+[00:45:21] they're valid you know whatever GitHub
+[00:45:22] URLs um
+[00:45:25] probably don't need it probably don't
+[00:45:27] need it
+[00:45:29] simple toast is good now if I
+[00:45:33] go to the website and uh
+[00:45:38] one dev if I go to the website and click
+[00:45:40] on start interview without putting
+[00:45:42] anything here I don't see a toast and
+[00:45:45] the reason for that is
+[00:45:49] uh
+[00:45:56] I need to add the toaster here
+[00:45:58] somewhere. I can add it at the end
+[00:46:03] which is what actually renders the
+[00:46:05] toast. And now if I go here and click on
+[00:46:08] start interview, I see a toast at the
+[00:46:09] Oh, you guys don't see it, do you? Uh
+[00:46:11] let me just change its location to
+[00:46:13] bottom left. uh
+[00:46:16] location or you know top right just like
+[00:46:19] we saw on shad CN um
+[00:46:23] see
+[00:46:29] code
+[00:46:32] how do you add the location uh
+[00:46:43] location of toast
+[00:46:46] change
+[00:46:47] uh
+[00:46:49] position
+[00:46:52] bottom dash left
+[00:46:56] that way. Now when you go here, refresh,
+[00:47:00] click on it, you see it on the bottom
+[00:47:01] left. Beautiful. Um if you add something
+[00:47:03] valid is when we need to actually start
+[00:47:06] and hit the back end. So here I'm going
+[00:47:08] to do a bun add axios
+[00:47:11] and do an axios.p post.
+[00:47:15] Uh let me add a config.
+[00:47:19] TS file here. export const backend
+[00:47:24] URL
+[00:47:25] equal to
+[00:47:28] localhost col 3000 um
+[00:47:32] backend URL / API/v1/
+[00:47:36] um
+[00:47:37] pre-ash can be a good endpoint that gets
+[00:47:40] hit pre the interview which we know is
+[00:47:42] going to accept the user's LinkedIn URL
+[00:47:45] and GitHub URL um and then you know
+[00:47:48] there can be another one um that
+[00:47:50] actually joins the interview right
+[00:47:51] after. All right, so let's do this. Um,
+[00:47:54] that's good. That's all we need up until
+[00:47:57] now on the front end. User comes, puts
+[00:48:00] their respective links. If I right
+[00:48:01] click, inspect, go to the network tab
+[00:48:04] and click on start interview. I would
+[00:48:06] have hoped for a back oh dev refresh,
+[00:48:10] put a link in URL, a GitHub URL. So when
+[00:48:12] you click on start interview,
+[00:48:15] oh you send a request to the backend
+[00:48:18] endpoint/ API/v/p preinview with the
+[00:48:21] right payload. Um
+[00:48:23] the front end is running on 30,000. So
+[00:48:25] let's just run this on 3001 and start to
+[00:48:28] write the back end code. Now I have some
+[00:48:30] basic boiler plate for feature one which
+[00:48:32] is you know the front end is hitting the
+[00:48:33] back end with the right endpoints. the
+[00:48:36] back end now uh bun oh it already has
+[00:48:39] been initialized is going to create an
+[00:48:42] HTTP server which you know as I said
+[00:48:44] ideally use whatever there are like
+[00:48:46] bunch of libraries now express is not
+[00:48:48] the only one so use fast API use um
+[00:48:51] what's the other one you know hono usepc
+[00:48:54] use allesia js use effect um use
+[00:48:56] whatever to create your back end um and
+[00:48:58] you know there are reason or you know
+[00:49:00] use nexs uh which has both the front end
+[00:49:02] and the back end because there's no real
+[00:49:04] yeah I mean honestly next is also one of
+[00:49:05] worst
+[00:49:07] single uh folder that we could have had
+[00:49:10] here. We separated the front end and the
+[00:49:11] back end but you know there was not no
+[00:49:12] real need for it. So I'm going down the
+[00:49:14] most native route of you know using an
+[00:49:16] express server but you can do whatever
+[00:49:19] you want. Um and I would probably urge
+[00:49:22] you to not you know move beyond this a
+[00:49:23] little bit. It's like or not I guess you
+[00:49:25] know the main part of this website
+[00:49:27] anyways is the voice agent. So it
+[00:49:30] doesn't really matter. All right this is
+[00:49:32] the end point. this will get hit and
+[00:49:34] then first thing we should do at least
+[00:49:37] check that the URLs are valid or not. So
+[00:49:40] app dot use express.json
+[00:49:43] and then um
+[00:49:45] bun add zord add another file here
+[00:49:49] called types.ts TS export
+[00:49:52] import Z from zord
+[00:49:56] just add schema validation export con uh
+[00:50:01] pre-interview
+[00:50:03] body equal to z dot object which has a
+[00:50:06] LinkedIn which is a z dot string and
+[00:50:09] then github which is a z dot string
+[00:50:12] linked in I think let's confirm from the
+[00:50:14] front end yeah LinkedIn GitHub LinkedIn
+[00:50:18] GitHub
+[00:50:20] const success comma um data equal to
+[00:50:26] what is this called pre-inter body dots
+[00:50:29] safe pars uh red dot body
+[00:50:32] if not success that means the user sent
+[00:50:34] us some incorrect inputs we simply
+[00:50:36] return with the rest dot status
+[00:50:39] 40411.json JSON
+[00:50:42] message incorrect body
+[00:50:47] and then if everything is good is when
+[00:50:50] we need to now start scraping GitHub and
+[00:50:52] scraping LinkedIn. Scraping GitHub easy
+[00:50:54] part. Um
+[00:50:58] I mean one bad thing now is the user
+[00:51:00] gave us the GitHub URL const
+[00:51:04] GitHub URL equal to uh data.github
+[00:51:08] GitHub
+[00:51:10] and then const LinkedIn URL
+[00:51:15] equal data. LinkedIn. Um but that also
+[00:51:18] means okay you know this looks something
+[00:51:19] like this
+[00:51:22] /hq. Um so we basically need to strip
+[00:51:24] out everything. Um after the last slash
+[00:51:27] is when the URL exists. So I guess this
+[00:51:29] is good enough. Con GitHub um username
+[00:51:33] equal to um
+[00:51:36] GitHub URL. split slash of you know the
+[00:51:40] last element so pop that should probably
+[00:51:42] give me the GitHub URL I should add some
+[00:51:43] tests here to confirm and probably the
+[00:51:46] same is true for LinkedIn um let's see
+[00:51:51] that may not be true for LinkedIn
+[00:51:53] actually I'll tell you why um if I open
+[00:51:56] my LinkedIn
+[00:51:59] uh cute thing actually this might just
+[00:52:02] work u there's an extra slash at the end
+[00:52:05] actually that wouldn't matter that would
+[00:52:07] matter.
+[00:52:09] Pop
+[00:52:11] thing is if I paste this right um if I
+[00:52:14] paste this there's an extra trailing
+[00:52:16] slash um what would happen is something
+[00:52:20] like this let URL equal to if it is this
+[00:52:23] and I do LinkedIn URL dotsplit
+[00:52:27] slash
+[00:52:29] notice the last element is an empty
+[00:52:31] string so pop would return me an empty
+[00:52:33] string so I should probably just strip
+[00:52:35] out the last slash um
+[00:52:38] How do you strip out the last slash? Uh
+[00:52:42] dot trim slash. Does that do anything?
+[00:52:45] Does trim let you provide inputs? No.
+[00:52:48] Hm. Dot. Uh
+[00:52:51] I'm just trying to find the elegant way
+[00:52:52] to do it. I want to strip any extra
+[00:52:54] slashes from the end. Um
+[00:52:58] data.github Github dot uh
+[00:53:04] ends with slash then I would do
+[00:53:08] you know data.github GitHub dot uh
+[00:53:19] h actually there's like a generic I mean
+[00:53:21] it's like ugly solution but generic.
+[00:53:23] This is like me writing how uh LLMs
+[00:53:27] write code.
+[00:53:29] Yeah, that should do it. Um
+[00:53:33] dotsplit slash dot join slash. Yeah,
+[00:53:38] this will remove the
+[00:53:40] initial and the last slashes if there
+[00:53:44] are any. Um, dotsplit slash would
+[00:53:46] convert, you know, this to something
+[00:53:47] like https,
+[00:53:50] colon, empty string. Actually, this
+[00:53:53] might just make it a little more
+[00:53:54] problematic, but it's fine. Um, it will
+[00:53:57] get rid of the ending slash. It might
+[00:53:59] just get rid of a few slashes here as
+[00:54:02] well. Um, so it'll basically convert it
+[00:54:04] to this, but it doesn't really matter
+[00:54:06] for us because, you know, we have a
+[00:54:07] slash over here. Actually, will it fix
+[00:54:10] it? Now I'm skeptical. Um,
+[00:54:13] let's see. LinkedIn URL.
+[00:54:22] No, I didn't fix it. Uh, okay.
+[00:54:27] Yeah, you always get stuck at the
+[00:54:28] weirdest issues, man. Um, what if the
+[00:54:30] user adds an extra slash at the end?
+[00:54:32] Okay, let's just do the naive thing. Uh,
+[00:54:35] dot ends with slash then it'll be
+[00:54:39] everything minus that. So, it'll be this
+[00:54:41] thing dotslice
+[00:54:47] 0 comma minus one. I think that'll split
+[00:54:50] it towards the end. I think dot slice
+[00:54:52] one of these two.
+[00:54:54] Um, else it'll be data. GitHub and then
+[00:54:58] the same thing over here. But let me
+[00:54:59] just confirm really quickly.
+[00:55:02] uh LinkedIn URL
+[00:55:04] dot slice0 minus one. Yeah, that removes
+[00:55:07] the extra slash, right? It got rid of it
+[00:55:09] here. So, that should be good enough. Um
+[00:55:11] and then the same thing over here with
+[00:55:13] data.linked. Beautiful. There are more
+[00:55:16] edge cases. Uh which you know I'll add a
+[00:55:18] to-do here for. Um you'll can be
+[00:55:22] very malformed
+[00:55:26] probably use an SLM here. Um what we can
+[00:55:30] I mean basically the user could have
+[00:55:31] sent me something like this right there
+[00:55:33] might we when we copy paste LinkedIn
+[00:55:36] URLs we paste them in haste. So there
+[00:55:38] might be some things after it um that'll
+[00:55:40] pollute the thing um and hence there are
+[00:55:43] ways to fix it and the easiest one is
+[00:55:44] just you know forward the very long
+[00:55:46] LinkedIn URL to an LLM. The LM will tell
+[00:55:47] you the the actual uh URL of the user.
+[00:55:51] Only thing is you know one you introduce
+[00:55:53] an LM call. So maybe introduce like an
+[00:55:54] SLM a small language model that runs on
+[00:55:56] your machine and figures this out. Um
+[00:55:58] just thinking of random approaches to u
+[00:56:00] find the URL given the LinkedIn. Now
+[00:56:02] given we have the
+[00:56:04] username given the URL um we need to now
+[00:56:08] figure out everything about the user.
+[00:56:10] The good thing is
+[00:56:14] one add axios
+[00:56:18] as we discussed a while back GitHub
+[00:56:20] exposes this very easily on
+[00:56:21] api.github.com.
+[00:56:23] So I can simply hit you know uh get
+[00:56:31] api.github.com
+[00:56:34] slash repos I think slash username
+[00:56:39] and this should return me everything
+[00:56:41] about the user. Let's confirm that
+[00:56:43] api.github.com/
+[00:56:45] sorry users/hk/reos.
+[00:56:48] So
+[00:56:50] something like this
+[00:56:54] that should return me everything about
+[00:56:57] the users repositories which you know is
+[00:57:00] a little too much information. Um user
+[00:57:03] repo info
+[00:57:06] like this. Um we can you know we not can
+[00:57:09] we probably should make this a little
+[00:57:11] more cleaner and you know um not have
+[00:57:14] this much context for the LM about the
+[00:57:17] user you know doesn't make any sense for
+[00:57:19] folk to go over there or you know uh
+[00:57:21] URLs to go probably we need one thing we
+[00:57:23] do need is like the description um and
+[00:57:25] what's happening inside the repo um
+[00:57:27] which is not over here so
+[00:57:30] yeah I don't think this is like good
+[00:57:32] context we're maintaining um ideally we
+[00:57:34] should you
+[00:57:36] Okay.
+[00:57:39] Yeah. Well, it gives us what you can do
+[00:57:41] to get things further. Um, what happens
+[00:57:43] if I go here? Does Yeah, there you go.
+[00:57:46] It has a description, right? So, ideally
+[00:57:48] for most of the repositories of the
+[00:57:50] user, let's do that. Um, we should
+[00:57:52] probably, you know, fetch their
+[00:57:54] descriptions. What was he doing inside
+[00:57:57] the 2048 repo? And the answer is it's a
+[00:57:59] small clone of 2048. And what was he
+[00:58:02] doing inside you know I don't know um
+[00:58:04] Agario repo. So if you go to this
+[00:58:08] /agar.io
+[00:58:12] it'll give you like a small description
+[00:58:15] which in my case I was null. Are there
+[00:58:17] any descriptions here? That would have
+[00:58:19] been nicer but the answer seems to be
+[00:58:21] no. I can't find the description of
+[00:58:23] individual repos. So I'll have to hit
+[00:58:25] them you know individually again and
+[00:58:26] again. Let me quickly charge my laptop.
+[00:58:32] Sorry about that. Um, since I started to
+[00:58:36] charge my laptop, uh, my mic died. So,
+[00:58:38] let me re-record this. I've not done too
+[00:58:39] much since the full name of the repo and
+[00:58:43] the name of the repo and thankfully the
+[00:58:46] description of the repo are actually
+[00:58:48] part of our original API request and
+[00:58:51] hence we don't need to keep hitting
+[00:58:53] individual repo level requests. This
+[00:58:56] very big dump of all repos does contain
+[00:58:58] the description which is enough for us
+[00:59:00] before we start the interview. And hence
+[00:59:02] if you look at the code I hit this
+[00:59:04] endpoint and then I just filter out this
+[00:59:06] very big response into just the dis
+[00:59:08] description of the repo name and the
+[00:59:10] full name of the repo. That's probably
+[00:59:12] good enough. Maybe one more thing would
+[00:59:13] be star count or something. If this is
+[00:59:15] like a famous
+[00:59:17] uh there you go. Stargazer count. So
+[00:59:19] I'll also add that uh star count x dot
+[00:59:23] this thing. That's probably good enough.
+[00:59:25] Um, we have some context of the users's
+[00:59:27] repository and then we can dive deeper
+[00:59:29] during the interview based on this.
+[00:59:31] Great. I've logged it for now. And now
+[00:59:34] comes the next more difficult part which
+[00:59:37] is scraping LinkedIn. It involves
+[00:59:38] actually starting a browser using
+[00:59:40] playright and proxying the request via
+[00:59:42] data impulse to make sure we're not
+[00:59:44] getting rate limited. Also, there are
+[00:59:45] challenges in parsing the final response
+[00:59:47] from LinkedIn and figuring out, you
+[00:59:49] know, um, what the users's experiences
+[00:59:52] look like. Um, and that's going to be,
+[00:59:54] you know, a little bit of a challenge.
+[00:59:55] Let's get into that. Next, let's do the
+[00:59:57] first diff difficult part of the video.
+[00:59:59] I think everything else was simple until
+[01:00:00] this point. The first difficult part of
+[01:00:02] the video, actually scraping LinkedIn
+[01:00:05] data um and proxying our requests via
+[01:00:07] data impulse.
+[01:00:13] All right. After a lot of work, I've
+[01:00:16] realized two things. One, scraping is
+[01:00:19] really hard if you have to open a
+[01:00:20] browser. I spent around two hours trying
+[01:00:23] to create a
+[01:00:25] half good LinkedIn scraper. LinkedIn
+[01:00:28] makes it really hard for you to scrape
+[01:00:30] uh you know whatever experiences of
+[01:00:32] people or whatever we might need in this
+[01:00:33] case. Um at the same time um it is an a
+[01:00:36] very interesting challenge to try to
+[01:00:38] scrape one of these you know heavily
+[01:00:39] protected websites be it Twitter or
+[01:00:41] LinkedIn. So I would urge you to try
+[01:00:42] this yourself. Um I am probably not
+[01:00:45] going to do this um at least on YouTube.
+[01:00:47] Um you might find some code linking
+[01:00:50] somewhere. Um but try it as an
+[01:00:52] assignment. U I think you guys
+[01:00:53] understand the general text stack for
+[01:00:55] this which is primarily something like
+[01:00:56] playright that lets you open browsers u
+[01:00:58] and you know a standard approach might
+[01:01:00] be either opening a browser logging in
+[01:01:03] through a dummy account and then going
+[01:01:04] to someone's LinkedIn or um somehow
+[01:01:06] dumping their cookies somewhere so that
+[01:01:07] every time you reopen a browser um the
+[01:01:09] user is sort of logged in and you can
+[01:01:11] keep going probably have like 20 30
+[01:01:12] accounts that you can rotate through and
+[01:01:14] use some sort of a proxy like data pulse
+[01:01:16] to make sure you're not getting rate
+[01:01:17] limited. With that I am going to now um
+[01:01:20] show you another problem and remove
+[01:01:21] LinkedIn from almost everywhere. So
+[01:01:23] that's the inputs
+[01:01:25] uh over here uh over here
+[01:01:30] and from the front end as well. So over
+[01:01:35] here
+[01:01:45] and now I'm going to spend my time on u
+[01:01:48] one more problem that you'll see um you
+[01:01:51] might not I mean you probably would know
+[01:01:53] this but all these endpoints
+[01:01:56] specifically unauthentic unauthenticated
+[01:01:58] endpoints by most API providers will
+[01:02:01] rate limit you at some point. So if I
+[01:02:02] keep refreshing you know api.github.com
+[01:02:05] and eventually our back end is going to
+[01:02:06] be hit by a lot of users. You will get
+[01:02:08] rate limited um rate limits for this
+[01:02:10] specific endpoint are uh 100 per minute
+[01:02:14] I think something like that u and hence
+[01:02:16] as our application scales we will not be
+[01:02:18] able to hit this and get the users
+[01:02:20] repositories. Um but a fix around this
+[01:02:23] is what it is proxying your requests
+[01:02:26] through various IPs because the way you
+[01:02:29] get rate limited here is not because of
+[01:02:31] some token like some sort of an o token
+[01:02:33] there is north token that I'm providing
+[01:02:34] to github over here it's primarily the
+[01:02:37] IP and this IP of mine right now got
+[01:02:38] rate limited but if I proxy this request
+[01:02:42] via data impulse so if I send the same
+[01:02:46] request
+[01:02:48] if I do uh
+[01:02:51] curl uh
+[01:02:53] apair github.com I will get create
+[01:02:55] limited but if rather than doing a curl
+[01:03:00] I send a curl through a proxy
+[01:03:03] like the one I have here I will be able
+[01:03:06] to send this request why because my
+[01:03:08] request will be going through not my
+[01:03:10] personal IP but a different IP now I got
+[01:03:12] all the you know responses from GitHub
+[01:03:14] because my IP has been rotated in fact
+[01:03:16] if you hit myip.com or whatever that URL
+[01:03:20] is, api.apfi.org,
+[01:03:23] you will see um this website's job is to
+[01:03:26] return you your IP. So, if I right now
+[01:03:27] hit this, it'll return me my IP. Um but
+[01:03:30] if I hit this again and again through a
+[01:03:32] proxy, every time I get a different IP
+[01:03:34] address because I my original server is
+[01:03:37] sort of changing every time. Um I get
+[01:03:39] different a different proxy that I'm
+[01:03:41] hitting this URL with every time I sort
+[01:03:43] of hit it through a proxy. This is one
+[01:03:45] thing we need to add to our codebase.
+[01:03:47] And how do you do that? U proxies are
+[01:03:49] like general concepts, right? If you've
+[01:03:51] ever been to a college, a lot of times
+[01:03:52] your college would want you to proxy
+[01:03:54] because the college proxy will block a
+[01:03:56] bunch of, you know, websites. Um, so the
+[01:03:59] concept of a proxy sort of exists
+[01:04:01] generally. Um, the way to send a request
+[01:04:04] via you know something like u Axios in
+[01:04:08] this case is to pass in the proxy
+[01:04:11] arguments. Um, which in our case is
+[01:04:13] going to be the URL of the proxy. Uh
+[01:04:16] let's see what these look like. Um host,
+[01:04:18] port, O and protocol. Um so let's copy
+[01:04:22] all four of these. The host for my proxy
+[01:04:25] which I will disable by the end of the
+[01:04:27] video is wait for it.
+[01:04:31] GW.datimpulse.com
+[01:04:33] protocol is http
+[01:04:36] o has username which is you know this
+[01:04:40] thing right here which I'm going to
+[01:04:42] probably get from an env file. So let me
+[01:04:44] create a top level n in my back end
+[01:04:48] and let me add data impulse proxy
+[01:04:53] user equal to this thing and then data
+[01:04:55] impulse proxy password
+[01:04:58] equal to this thing.
+[01:05:01] Now uh I can simply write process.n n
+[01:05:05] dot data impulse proxy user and ensure
+[01:05:08] that it exists and password
+[01:05:12] same thing.
+[01:05:16] There we go. Uh port in our case is 823
+[01:05:23] and protocol
+[01:05:26] is HTTP. Now let me try to hit our back
+[01:05:32] end. So if I do a bun cd apps backend
+[01:05:36] bun index.ts
+[01:05:38] and go to Postman
+[01:05:41] and send a request to
+[01:05:50] basically this endpoint with just GitHub
+[01:05:52] now, not LinkedIn.
+[01:05:54] Let's see if I get back my Do we do that
+[01:05:57] already? Uh
+[01:06:01] yeah, if I get back my GitHub data, if I
+[01:06:02] send this request, I get back a 407,
+[01:06:07] which probably means the proxy request
+[01:06:10] failed. What is a 407
+[01:06:12] status code? Uh
+[01:06:18] I'm just curious about what a 407 status
+[01:06:21] code is. Probably some sort of a proxy
+[01:06:23] fail. Proxy authentication client
+[01:06:24] response fail. Uh, okie dokie. Let me
+[01:06:28] quickly log these to ensure that the
+[01:06:30] username and password are correct.
+[01:06:36] And do it one more time. Go to Postman.
+[01:06:39] Send a request. And now I do see the
+[01:06:42] correct username and password. Still
+[01:06:43] fails with a 407. Let me quickly debug.
+[01:06:56] All right, that took some fixing. Seems
+[01:06:58] like this is some issue with Axios
+[01:07:00] itself. This is the stack overflow
+[01:07:03] answer that I followed and it just
+[01:07:05] suggested using a different package
+[01:07:06] called HTTPS proxy agent. I'm assuming
+[01:07:09] Axios has some issues proxying requests.
+[01:07:12] Uh why HTTPS? That's my guess. uh
+[01:07:15] whatever that's listed over here which
+[01:07:16] is adding another HTTPS agent um while
+[01:07:19] making the request is what I added and
+[01:07:20] it worked. Um this is what the code
+[01:07:22] looks like right now. I've added another
+[01:07:24] uh package um which is the HTTP proxy
+[01:07:28] agent. This takes the process.proxy
+[01:07:33] URL as an input and let me go to N and
+[01:07:38] add that
+[01:07:41] and remove these. And now I'm able to
+[01:07:44] send a request to GitHub proxied through
+[01:07:47] a data impulse and hence I know I will
+[01:07:49] not be rate limited irrespective of how
+[01:07:51] many times I send this request. Cool.
+[01:07:54] Given we have that can we say that we're
+[01:07:56] done with the first part. If I now start
+[01:07:58] the front end
+[01:08:02] and go to local 3000 if I put my GitHub
+[01:08:05] URL over here which is
+[01:08:08] this and look at the network tab.
+[01:08:10] Clicking on start interview fails
+[01:08:12] because I get a
+[01:08:15] course error. Let me quickly fix that.
+[01:08:27] Let me remove the console.log wherever
+[01:08:29] that is. Uh
+[01:08:33] and let me add
+[01:08:36] add types slashcourse as well. And now
+[01:08:40] if I do a import course from course
+[01:08:45] and run one index.ts send a request via
+[01:08:49] Postman it works. Send a request via
+[01:08:53] the front end.
+[01:09:04] Uh the request goes out and I do get
+[01:09:06] back a 200 status code. So we're good
+[01:09:08] with the first part. Um now comes the
+[01:09:11] second part. Um which would include a
+[01:09:14] few things. Um
+[01:09:18] yeah we basically need to take the user
+[01:09:20] to the next phase where they actually
+[01:09:21] start the interview. Um and you know do
+[01:09:23] a voice chat with OpenAI with the right
+[01:09:26] context. So basically the second
+[01:09:27] complicated architecture that we saw at
+[01:09:30] the beginning of the video. Let's get
+[01:09:31] into that next. Let's finish this. Let's
+[01:09:34] start a real interview after this which
+[01:09:35] is going to be a voice interview where I
+[01:09:37] can talk to the AI and the AI is going
+[01:09:39] to ask me questions based on my GitHub
+[01:09:41] profile and the sort of you know
+[01:09:42] repositories I have. In the future we
+[01:09:44] can extend this to you know maybe some
+[01:09:45] contributions that the user made like if
+[01:09:47] you do go to github.com/hk you can
+[01:09:49] actually see you know what all
+[01:09:51] contributions they've made recently and
+[01:09:53] probably the actual pull requests as
+[01:09:54] well. Might make sense to add that
+[01:09:56] context but for now we're going to just
+[01:09:58] work with the repos and work on the
+[01:10:00] interview part next. Let's get into that
+[01:10:01] next.
+[01:10:08] All right, let's get right into it. Uh,
+[01:10:10] we probably need a database here to
+[01:10:12] persist, you know, pre-in, post
+[01:10:14] interview, everything. Um, so let me
+[01:10:16] quickly initialize uh, Prisma.
+[01:10:20] There are a few steps now. So, I always
+[01:10:21] go through the docs. Uh,
+[01:10:27] let's do a pun add a bunch of
+[01:10:30] dependencies.
+[01:10:33] followed by bunx prisma in it.
+[01:10:36] Basically, this command minus the d-bun
+[01:10:38] flag.
+[01:10:42] My bad. There we go.
+[01:10:45] And now let's create a schema for our
+[01:10:48] application. Should be, you know, simple
+[01:10:50] enough. There's no real authentication
+[01:10:51] here. It's simply interviews, I guess.
+[01:10:53] So model interview uh which should have
+[01:10:57] an ID which is uh
+[01:11:01] string is fine I guess which defaults to
+[01:11:03] a UU ID uh followed by uh
+[01:11:10] probably the GitHub repos uh where
+[01:11:16] each uh it'll probably be like a foreign
+[01:11:18] key won't it? Uh let's just add metadata
+[01:11:22] uh or what do you call it? U
+[01:11:24] GitHub metadata uh which will be JSON.
+[01:11:29] Um it'll pretty much contain the full
+[01:11:32] very big JSON blob of you know whatever
+[01:11:35] we could scrape from GitHub. Uh we can
+[01:11:36] structure this more but JSON is fine for
+[01:11:38] now. Um and uh status which would be
+[01:11:42] probably you know some sort of a enum um
+[01:11:51] interview status which would be you know
+[01:11:54] either uh pre or
+[01:11:58] done or you know pre as in you know it
+[01:12:01] just started the interview hasn't yet
+[01:12:03] started uh in
+[01:12:07] progress or done. Um
+[01:12:12] and then finally uh
+[01:12:16] a score out of 10. So that probably be a
+[01:12:19] integer and that's it. Uh
+[01:12:22] an interview will have four things. I
+[01:12:25] think this should be fine. At some point
+[01:12:26] we should add authentication. Make sure
+[01:12:28] you know the user Oh, the conversation
+[01:12:31] is probably something we need. So a
+[01:12:33] model conversation basically the full
+[01:12:36] conversation that the user had with the
+[01:12:38] agent um should probably be stored
+[01:12:41] somewhere u
+[01:12:43] ID defaults to UU ID followed by the
+[01:12:47] message which should be string followed
+[01:12:49] by uh you know who made the message. So
+[01:12:54] type I guess uh model conversation
+[01:12:59] type will either be user or
+[01:13:04] assistant.
+[01:13:08] My bad. It'll be an enum
+[01:13:12] and there'll be like a one to many uh
+[01:13:15] relationship between an interview and
+[01:13:16] conversations. So every interview can
+[01:13:19] have a bunch of conversations
+[01:13:22] or messages was probably like a better
+[01:13:25] name for it I guess. Uh
+[01:13:31] and then every message is going to
+[01:13:34] belong to an interview id which will be
+[01:13:38] string uh interview
+[01:13:45] uh at relation fields
+[01:13:48] interview ID belongs to or references
+[01:13:52] the ID of the interview table. I think
+[01:13:54] that should cover our schema. Every
+[01:13:56] interview is going to have a bunch of
+[01:13:57] messages um between the AI and the user.
+[01:14:00] So them converted to textual format is
+[01:14:02] what we're storing in the database. Why?
+[01:14:04] Because eventually we'll have to score
+[01:14:06] based on this. Uh score should probably
+[01:14:09] be I don't know if option is the right.
+[01:14:12] Let's just default it to zero and
+[01:14:13] eventually we'll update it when the
+[01:14:14] status changes. Um
+[01:14:17] other than that I think this is fine.
+[01:14:19] The GitHub metadata which we'll forward
+[01:14:20] to the LLM. Yeah, this is good. Uh
+[01:14:24] now once the user is done with the
+[01:14:26] interview we should probably make an
+[01:14:28] entry in the database. So I'll do a oh
+[01:14:31] we probably need a database now don't
+[01:14:33] we? Docker ps let me start docker
+[01:14:36] locally.
+[01:14:38] Let me run postgress using docker. So
+[01:14:41] docker and postgress uh
+[01:14:49] with a
+[01:14:51] password. So that's postgress
+[01:14:54] password equal to Postgress
+[01:14:57] and let me run it in the background
+[01:15:01] that starts Postgress in the background
+[01:15:03] in N. Let me replace this very long URL
+[01:15:06] with Postgress Postgress Postgress
+[01:15:12] at localhost 5432. Our username password
+[01:15:15] are both Postgress. Um, and the DB is
+[01:15:17] probably going to be called uh let's
+[01:15:19] call it mer call.
+[01:15:22] That's good enough. U
+[01:15:25] cool. Let's do a bunx prisma migrate
+[01:15:28] dev.
+[01:15:31] And it says there's an error. Can't
+[01:15:33] find/config.
+[01:15:35] So let's do a bun add.n
+[01:15:41] followed by a migrate.
+[01:15:44] I'm going to call it init. And now it
+[01:15:46] seems like it's applied.
+[01:15:50] It's a local database, so happened
+[01:15:51] fairly quickly. I'll still confirm once.
+[01:15:53] Um, docker
+[01:15:56] ps docker exec
+[01:16:05] followed by a psql
+[01:16:07] dash
+[01:16:10] uh postgress
+[01:16:12] um
+[01:16:14] use the database mer
+[01:16:19] I think this is how you do it right
+[01:16:20] select or slash
+[01:16:24] DT
+[01:16:26] show databases
+[01:16:30] show database
+[01:16:33] uh exit.
+[01:16:41] Oh man.
+[01:16:47] Okay. uh
+[01:16:50] psql-up
+[01:16:51] postgress
+[01:16:53] dash d mercur
+[01:17:00] psql-up
+[01:17:02] postgress-dor
+[01:17:04] there we go slashdt There we go we do
+[01:17:08] have an interview and a message
+[01:17:11] table which basically means our
+[01:17:12] migration did work as expected now I
+[01:17:16] need to do a bun Prisma migrate to
+[01:17:19] migrate my database. Go back to
+[01:17:20] index.ts.
+[01:17:23] So we already did this. Uh I need to do
+[01:17:25] a bunx prisma generate to generate my
+[01:17:28] Prisma client. I think there is one more
+[01:17:30] step. Now you have to create some sort
+[01:17:33] of a
+[01:17:35] db.ts file uh
+[01:17:38] which will export um Prisma. There's
+[01:17:42] like a lot of boiler trait you have to
+[01:17:43] add to basically get Prisma running but
+[01:17:46] this should be good enough. Now I can
+[01:17:49] import Prisma from dot / DB
+[01:17:56] and then do whatever I want with my
+[01:17:58] database and which in this case is going
+[01:18:00] to be uh Prisma dot uh
+[01:18:10] interview dot create
+[01:18:14] a new interview with the GitHub metadata
+[01:18:18] as JSON stringify GitHub data and uh
+[01:18:23] what else do you need here?
+[01:18:27] Score defaults already. Uh status as pre
+[01:18:33] and that's it. Um whatever ID we get
+[01:18:36] back from here
+[01:18:42] is what we'll return to the front end
+[01:18:44] along with. We probably don't even need
+[01:18:45] to return this. So ID would be interview
+[01:18:48] dot
+[01:18:54] ID. That should be good enough. Um now
+[01:18:56] we actually have every interview going
+[01:18:59] into the database. Um and when the front
+[01:19:02] end hits this, what we can do is um
+[01:19:08] yeah, this was already a problem, wasn't
+[01:19:10] it? Uh
+[01:19:13] when you click on submit, you probably
+[01:19:15] need to just change the status of the
+[01:19:18] original thing. I mean ideally add react
+[01:19:20] routing here. I mean let me just do
+[01:19:21] that. Um this will just get very ugly if
+[01:19:24] you don't add react routing. So let me
+[01:19:26] quickly add that React router
+[01:19:32] one. Add React router
+[01:19:37] and uh
+[01:19:44] browser router.
+[01:19:49] Man, they've made these docs so bad. I
+[01:19:50] always have to go back to my memory. uh
+[01:19:54] import browser router router routes
+[01:19:58] route from react router followed by
+[01:20:02] let's get rid of this ugly logic uh
+[01:20:07] routes
+[01:20:11] route path equal to landing page element
+[01:20:15] equal to the form component
+[01:20:21] followed followed by path equal to slash
+[01:20:24] interview slash id should render the
+[01:20:28] interview component and then the third
+[01:20:31] one is going to be the result component.
+[01:20:33] So slash result / id should render the
+[01:20:37] result component and we're good to go.
+[01:20:40] Now we've added uh routing to our
+[01:20:44] application. Um, which also means when
+[01:20:46] you're done with the thing,
+[01:20:51] you can simply uh navigate
+[01:20:57] conate
+[01:20:59] equal to use router or use navigate
+[01:21:06] and then let the user navigate to um
+[01:21:10] slash interview slash uh
+[01:21:15] response. ID. Cool. Uh
+[01:21:19] now if I go to localhost colon 3000 with
+[01:21:23] the front end on
+[01:21:26] and the back end on I can
+[01:21:31] simply give my GitHub URL which is going
+[01:21:34] to be this. Paste it. Click on start
+[01:21:36] interview and I will get hopefully
+[01:21:39] redirected. I don't Oh, I do. took took
+[01:21:42] took a while but it did redirect me. Add
+[01:21:45] some sort of a loader to this form.
+[01:21:48] const loading
+[01:21:51] comma set loading
+[01:21:55] false followed by just set loading to
+[01:21:58] true when you're sending the request
+[01:22:02] and uh put this inside some sort of a
+[01:22:05] try catch. up and you know disabled
+[01:22:08] equal to loading
+[01:22:11] and if it is loading then give some sort
+[01:22:13] of a text
+[01:22:22] starting interview or something like
+[01:22:25] that. Cool. Now if I go back here, put
+[01:22:28] my GitHub URL
+[01:22:32] and click on start interview, it gives
+[01:22:34] me some sort of a feedback and then
+[01:22:35] eventually redirects me here. Um, which
+[01:22:37] is where the actual interview needs to
+[01:22:38] begin and hence we need you know the
+[01:22:40] voice model integration over here. um
+[01:22:42] this section you would need OpenAI
+[01:22:46] credits uh especially if you're using
+[01:22:48] OpenAI's realtime you know uh API which
+[01:22:51] is something we're using today
+[01:22:52] unfortunately um as I mentioned
+[01:22:54] initially there are many approaches but
+[01:22:55] almost every approach unless you're
+[01:22:56] self-hosting voice models um locally on
+[01:22:59] your Mac uh is going to involve uh you
+[01:23:02] know um whatever um you having to pay
+[01:23:06] someone um in my case that someone is
+[01:23:08] OpenAI um so if I go to OpenAI platform.
+[01:23:12] Um, I do feel like I have some credits
+[01:23:15] in here. Uh, let me quickly log in.
+[01:23:29] Yeah, I have like $5 in here. Um, and
+[01:23:32] that should hopefully be enough for me
+[01:23:34] to go through this video. Let me create
+[01:23:35] a new API key called voice.
+[01:23:38] Now I have a secret key that I'm going
+[01:23:40] to copy and paste in my N. Uh let's call
+[01:23:45] it
+[01:23:48] OpenAI key equal to this thing. Um and
+[01:23:52] now I I'm hoping this key is enough to
+[01:23:54] use their voice agent. So the next step
+[01:23:56] is just going through their real time
+[01:23:59] API uh OpenAI
+[01:24:03] docs um
+[01:24:05] and you know figuring out what we have
+[01:24:07] to do which in our case is we want to
+[01:24:09] create a voice a let's get into that
+[01:24:10] section next now that we're done with
+[01:24:12] you know some basic schema database
+[01:24:14] design uh let's get into the part where
+[01:24:16] we do the original architecture that you
+[01:24:19] saw uh which was we're going to connect
+[01:24:20] the browser directly to OpenAI through a
+[01:24:23] voice agent um and use a sideband that
+[01:24:27] connects to the OpenAI server and you
+[01:24:29] know keep a track of the conversation.
+[01:24:31] Let's get into implementing the voice
+[01:24:32] agent next.
+[01:24:42] All right, it's my first time
+[01:24:43] implementing this as well. I have some
+[01:24:45] experience with WebRTC. So this is like
+[01:24:47] fairly easily readable for me. Um for
+[01:24:49] those of you who don't uh I would urge
+[01:24:52] you to go through like a quick web RTC
+[01:24:54] peer-to-peer uh you know u 101 um just
+[01:24:58] understand what STPs are how the key
+[01:25:00] exchange happens and you know how does
+[01:25:02] one connect to another browser or a
+[01:25:04] server um for real-time communication
+[01:25:07] you know back and forth how do you send
+[01:25:08] audio how do you receive audio video
+[01:25:10] data channels so on and so forth I'm not
+[01:25:11] diving too much into you know how web
+[01:25:14] RTC works uh but consider that to be
+[01:25:16] like a fair prerequisite if you want to
+[01:25:17] understand everything that's happening
+[01:25:18] here. All right. Um, kick things off
+[01:25:22] with uh,
+[01:25:25] so I've opened two docs over here. One,
+[01:25:27] how do you connect to the real-time API
+[01:25:29] with WebRTC? Um, number two, um, is this
+[01:25:33] sideband discussion that we've done. I
+[01:25:34] hope I have the architecture somewhere
+[01:25:37] here. I don't think I do. I think I lost
+[01:25:40] all of my Yeah, architecture diagrams.
+[01:25:43] Let me quickly grab the right one.
+[01:25:46] All right, this is the architecture that
+[01:25:49] we saw a while back. U step one is just
+[01:25:52] your browser hitting the backend getting
+[01:25:54] back an ephemeral token and connecting
+[01:25:56] directly to open air through WebRTC. Uh
+[01:25:59] that should be here in the first doc. So
+[01:26:02] let's read through this. Uh creating a
+[01:26:04] session via the unified interface to
+[01:26:05] create a real-time API session via the
+[01:26:08] unified interface. Um you need to build
+[01:26:11] a small side application which we are.
+[01:26:13] Uh create a session config. Uh expose an
+[01:26:17] endpoint that hits OpenAI. Uh
+[01:26:22] I don't know what this is. Uh
+[01:26:30] ish. Okay, that might
+[01:26:32] not be the right one. Uh
+[01:26:43] Or would it? That' probably be the right
+[01:26:44] one. H
+[01:26:48] maybe not. Let me read through this.
+[01:26:54] All right. Both the approaches are fine.
+[01:26:57] Um both will let you do something
+[01:26:59] similar. I like the first one a little
+[01:27:00] bit more. Uh and hence I'm going to go
+[01:27:03] with the first one. Um the first one is
+[01:27:07] a little complicated. Um it would
+[01:27:09] basically involve
+[01:27:11] you first creating a web RTC connection
+[01:27:16] inside the browser. Um creating an audio
+[01:27:20] element. Um attaching any incoming
+[01:27:22] tracks to that audio element. Um
+[01:27:27] then fetching your audio from the mic um
+[01:27:32] and attaching that you know as an
+[01:27:34] outgoing audio. So all incoming audios
+[01:27:36] are getting attached to an audio element
+[01:27:38] and this is where we're sending out the
+[01:27:40] outgoing audio. Um
+[01:27:42] I don't think we need data channels. Um
+[01:27:44] so we can probably skip this line. Um
+[01:27:47] create an offer. U set local
+[01:27:49] description.
+[01:27:51] Then hit our back endpoint which is
+[01:27:52] above over here. This one right here. U
+[01:27:56] this guy's job is to talk to OpenAI. I
+[01:27:58] don't know. I actually don't know what
+[01:27:59] this is. U I'm sure it exists for a good
+[01:28:02] reason. We'll figure out what that is.
+[01:28:03] Um and then this is going to return you
+[01:28:06] the STP which you forward back to the
+[01:28:08] client which the client gets over here
+[01:28:11] and then just sets the answer uh on the
+[01:28:16] on the WebRTC connection and basically
+[01:28:18] the connection is made. U let's test it
+[01:28:20] out. Let me copy this full code. Let me
+[01:28:22] go to cursor the interview page
+[01:28:26] and let's do something like this.
+[01:28:31] Uh whenever this mounts um we will have
+[01:28:35] access to like a room ID, right? So
+[01:28:39] con uh
+[01:28:44] interview ID
+[01:28:47] and probably the same thing here.
+[01:28:50] Interview ID equal to use params I
+[01:28:54] think.
+[01:28:57] And anytime the interview ID changes, I
+[01:29:01] basically would want to create a new web
+[01:29:03] RTC connection. Uh,
+[01:29:07] all right. Uh, create a new RTCP
+[01:29:10] connection. Um, this would probably
+[01:29:13] involve creating an audio element here.
+[01:29:17] Um, with auto play
+[01:29:20] set to true. Um, and let's create like a
+[01:29:25] ref. Uh so const
+[01:29:29] audio ref equal to use ref
+[01:29:34] HTML audio element
+[01:29:42] what's the problem here? Uh
+[01:29:48] and ref equal to
+[01:29:52] audio ref. If you don't know what refs
+[01:29:53] are, you probably need to read them up.
+[01:29:55] uh do a little bit of react learning. Um
+[01:29:58] audio ref dot current dot
+[01:30:02] current equal to this thing uh audio
+[01:30:04] ref.tarurren. autoplay equal to true.
+[01:30:07] Audio ref.curren dots source object
+[01:30:09] equal to something. Um
+[01:30:18] media stream undefined. Oh assume this
+[01:30:21] exists as well. Uh
+[01:30:28] yeah around here I would want basically
+[01:30:31] this to be an async
+[01:30:34] functions or something like this. A
+[01:30:37] bunch of you know smaller JavaScript
+[01:30:39] concepts uh that you have to sort of
+[01:30:42] know. One that I'm in introducing here
+[01:30:44] is you know ifies or in immediately
+[01:30:47] invoked functions. Um
+[01:30:50] but there's like a bunch of small things
+[01:30:51] here. one creating an RTCPL connection.
+[01:30:53] So you need to know what web RTC is and
+[01:30:55] you know what exactly this class does.
+[01:30:56] Um then attaching you know any incoming
+[01:30:59] audio to an audio element um then
+[01:31:02] calling this uh navigator media advisor
+[01:31:05] get user media. Basically you know if I
+[01:31:07] copy this go to a random website and
+[01:31:10] paste it here it basically asks your mic
+[01:31:12] for you know permissions as you can see
+[01:31:13] something like this and gets back the
+[01:31:14] audio stream from it. I'm going to you
+[01:31:16] know allow this time. So now this
+[01:31:18] website has access to my mic and
+[01:31:20] whatever this guy returns uh basically
+[01:31:22] you know has uh
+[01:31:25] get tracks is fine. Um
+[01:31:36] uh
+[01:31:38] okay, this should exist.
+[01:31:43] U yeah, whatever we get back from here
+[01:31:45] is what we're adding, which basically
+[01:31:47] means, you know, that's our outgoing
+[01:31:49] track to OpenAI. Um I don't think we
+[01:31:52] need this, so I'm just going to comment
+[01:31:53] this. Create an offer. This is you know
+[01:31:56] the slightly more complicated thing that
+[01:31:58] I was talking about session description
+[01:31:59] protocol or the STP um which basically
+[01:32:02] is all your information about your
+[01:32:03] browser uh the video codecs that you're
+[01:32:06] using or in this case the audio codecs
+[01:32:08] your IP address port things like these u
+[01:32:10] this is how open servers sort of reach
+[01:32:12] you to send you audio and you sending
+[01:32:14] them back audio u this is just you
+[01:32:16] setting your own STP um this is
+[01:32:20] our front end talking to our back end on
+[01:32:22] you know the / session endpoint that we
+[01:32:24] need to implement on the back end. Let's
+[01:32:26] call it slappi/v1/
+[01:32:29] session um
+[01:32:32] copy and then let's expose that from
+[01:32:35] here
+[01:32:39] uh
+[01:32:44] and this is pretty much going to have
+[01:32:47] what they you know exposed over here.
+[01:32:50] But there's one big question mark which
+[01:32:51] is you know what exactly is uh
+[01:32:56] this okay one we need this
+[01:33:01] another middleware for you know the STP
+[01:33:04] that comes from OpenAI which is you know
+[01:33:06] not JSON but text um number two um this
+[01:33:11] session config
+[01:33:13] and number three uh this basically has
+[01:33:16] you know what model we're using uh what
+[01:33:18] voice is the final output put going to
+[01:33:20] be on the other side the the bots's
+[01:33:22] audio um and then this request to open
+[01:33:26] AI to get back to send the user's STP um
+[01:33:29] and get back you know the openi STP um
+[01:33:34] so the question is where does the user
+[01:33:37] STP come from uh wbody okay uh
+[01:33:43] which basically is this and I think
+[01:33:46] that's what we're sending here as well
+[01:33:48] that should be fine Um, send the users
+[01:33:52] STP to OpenAI, get back OpenAI's SDP,
+[01:33:55] send that back to the front end over
+[01:33:57] here, and then set it up. Uh, I think we
+[01:34:00] should be fine. Uh,
+[01:34:06] type answer STP
+[01:34:08] sponsor. I think this should just be
+[01:34:12] ST answer STP. I don't know. Um,
+[01:34:17] you can see a type error already. Uh
+[01:34:21] what inputs does SDB and type? All
+[01:34:24] right. Uh I guess that's fine. Uh
+[01:34:30] SD
+[01:34:32] type are incompatible. Uh
+[01:34:35] how?
+[01:34:41] Oh, sorry.
+[01:34:44] I don't know why there's an error here.
+[01:34:46] Uh string. Ah, okay. Never mind. Yeah, I
+[01:34:49] wouldn't worry too much about it.
+[01:34:55] Don't worry about what happened here.
+[01:34:57] Just TypeScript being TypeScript. Um,
+[01:34:59] cool. Uh, let's see if it works. I think
+[01:35:02] we're pretty much done. Um, one weird
+[01:35:05] thing that will happen is we have strict
+[01:35:07] mode somewhere. Let me just remove it.
+[01:35:09] Uh, it just makes the effects go down
+[01:35:13] twice, which we don't want. Um, we want
+[01:35:16] this effect to only run once. And you
+[01:35:18] know probably should add a bunch of
+[01:35:20] logs. So console.log hi and then hello.
+[01:35:25] Um that should create a webbrtc
+[01:35:27] connection between us. I don't know if
+[01:35:29] there will be a conversation yet. We'll
+[01:35:31] see. Um let's run the back end again.
+[01:35:34] Let's run the front end again. And uh
+[01:35:39] maybe
+[01:35:42] we should add some logging somewhere.
+[01:35:44] I've added a hi here and a hello here.
+[01:35:46] Uh, I probably should lo I mean, never
+[01:35:49] mind. I think it would inspect
+[01:35:50] everything. Local phone 3000. Take her
+[01:35:53] GitHub URL. Paste it over here. Uh, open
+[01:35:57] the network tab. Click on start
+[01:35:58] interview. All right. Cle request.
+[01:36:00] Interview has been created. Asks me for
+[01:36:03] mic permissions. I have allowed. And
+[01:36:05] then this request fails with a 405
+[01:36:08] method not allowed. U
+[01:36:12] API v1 session post. And
+[01:36:17] uh
+[01:36:20] 405 method not allowed here
+[01:36:25] why is it sending it on 3,000? My bad.
+[01:36:28] Uh the request should go to uh
+[01:36:34] the backend endpoint.
+[01:36:38] All righty. That's my bad. Let's
+[01:36:40] restart. And now
+[01:36:44] is there like another error? Um,
+[01:36:48] session now returns
+[01:36:51] an error. Incorrect API key provided.
+[01:36:54] Uh, all right. That seems like a
+[01:36:58] solvable
+[01:37:00] issue. Um,
+[01:37:02] there we go. What does my N have? OpenAI
+[01:37:06] key and not OpenAI API key. Let's try
+[01:37:09] that one more time.
+[01:37:13] Refresh.
+[01:37:15] And now session does return me an STP.
+[01:37:19] There's probably an audio element here.
+[01:37:22] Hello. Hello. Hello.
+[01:37:29] >> Hello. Wait. What language are you
+[01:37:31] speaking in? Speak English.
+[01:37:34] >> Hey there. I'm speaking English just
+[01:37:36] like you.
+[01:37:36] >> Beautiful man. Tone detection is crazy.
+[01:37:41] >> Thanks. Yeah, the tone detection can be
+[01:37:43] pretty sharp. I'm glad it's working well
+[01:37:45] for you.
+[01:37:45] >> Can I interrupt you and ask you to
+[01:37:48] explain rush to me?
+[01:37:51] >> Of course. I'd love
+[01:37:52] >> No, wait, wait, wait. I want Oh, man.
+[01:37:54] That's crazy. Really good. Um, I
+[01:37:55] don't know what model that is, but I
+[01:37:57] don't think I've seen this good audio.
+[01:37:58] All right, never mind. Let me close. All
+[01:38:01] right, step one is done. Uh, which is,
+[01:38:03] you know, I can talk to the AI. My cat's
+[01:38:07] scared suddenly. I think um fairly scary
+[01:38:09] voice Marlin has over here. Um next up
+[01:38:12] creating the sideband connection. So
+[01:38:14] everything else is done. What is left is
+[01:38:16] this. I can't believe it happened the
+[01:38:17] first time. Um this part slightly ticky
+[01:38:20] part. We'll see very soon. I want to see
+[01:38:21] how much money I've spent just talking
+[01:38:23] to Marlin for like a few seconds. I had
+[01:38:26] 4.8 and now I have wait for it
+[01:38:29] 4.74. Yeah, it's pretty expensive. U
+[01:38:32] it's like less than a minute worth of a
+[01:38:34] conversation. That's like really
+[01:38:35] expensive. Um, cool. Let's get into the
+[01:38:37] next part, the s sideband part and
+[01:38:39] let's, you know, sort of create an
+[01:38:41] interview with the AI.
+[01:38:47] All righty, last part I would assume the
+[01:38:49] websocket sideband connection through
+[01:38:51] which we're going to forward the system
+[01:38:53] prompt um and you know the GitHub repos
+[01:38:57] of the user so that the AI has enough
+[01:38:58] context to you know what what to ask to
+[01:39:01] the user and also intercept the whole
+[01:39:02] conversation so that we can actually uh
+[01:39:06] you know store the whole history in the
+[01:39:07] database eventually evaluate the user so
+[01:39:09] on and so forth. So let's kick things
+[01:39:11] off with uh oof probably somewhere here
+[01:39:15] like right after I want to create a
+[01:39:19] websocket connection. So in initialize
+[01:39:21] sideband with probably the ID and a
+[01:39:24] bunch of other things. Oh, there's like
+[01:39:25] a call ID though. Um h
+[01:39:29] the thing is when you initialize
+[01:39:30] sideband you need a call ID. Uh
+[01:39:34] question is where do you get that from?
+[01:39:36] Uh where is the sideband docs?
+[01:39:42] Yeah, there we go. Uh
+[01:39:45] this here
+[01:39:47] contains a location header which has a
+[01:39:49] unique call ID. All right. Uh be
+[01:39:54] uh
+[01:39:58] there we go. Um so we should be able to
+[01:40:00] get a call ID from this STP request uh
+[01:40:04] somewhere here. Uh,
+[01:40:08] so I would just call this R. Uh,
+[01:40:13] Stacy. Uh,
+[01:40:16] and maybe replace R with STP response
+[01:40:26] here as well. Here as well. And now I
+[01:40:30] need to call I could have sworn I wrote
+[01:40:34] init websocket somewhere but never mind.
+[01:40:36] Uh init sideband with uh
+[01:40:42] can probably be after um
+[01:40:45] with the call ID. So that's this thing
+[01:40:47] right here. Um then maybe the interview
+[01:40:50] ID. Uh so
+[01:40:55] oh we never took that as an input. Uh
+[01:40:58] probably need to. So wo
+[01:41:01] that's going to be a little hard. Um
+[01:41:04] let's just add it here. Uh interview ID
+[01:41:07] it needs to be an input. So back in
+[01:41:09] interview dot
+[01:41:11] tsx uh also send the
+[01:41:16] interview id uh
+[01:41:19] and here store rec.params.in
+[01:41:23] id.
+[01:41:25] Let's create a new function called uh in
+[01:41:29] it sideband.
+[01:41:31] So a new file called sideband.ts TS
+[01:41:34] which exports function
+[01:41:37] init sideband which takes a call ID uh
+[01:41:42] string uh and interview ID string as an
+[01:41:48] input uh and this guy's job is to create
+[01:41:50] like a websocket connection to OpenAI um
+[01:41:52] and you know start to listen to all the
+[01:41:54] messages uh so something like this
+[01:41:58] beautiful uh
+[01:42:02] URL is this thing call id and input
+[01:42:05] websocket connection
+[01:42:07] with the right headers
+[01:42:10] n
+[01:42:13] even though there are type errors here.
+[01:42:15] Um
+[01:42:19] okay. Uh
+[01:42:22] where is this type coming from?
+[01:42:26] I hope this works. It might not
+[01:42:28] actually. We'll see. Um ws.onopen on
+[01:42:32] open. Uh
+[01:42:35] when the websocket connection opens,
+[01:42:37] we're going to basically forward the
+[01:42:39] system prompt, right? Uh session.update.
+[01:42:42] Uh you are supposed to interview this
+[01:42:45] user on their computer
+[01:42:49] science intellect.
+[01:42:52] Ask around
+[01:42:55] two to three questions based
+[01:43:02] on their
+[01:43:05] experience. Um, now here we'll dump
+[01:43:07] their GitHub, you know, repos and
+[01:43:08] everything. But let's just start here.
+[01:43:10] Um, let's see if this much works or not.
+[01:43:13] Um, and also every message let's just
+[01:43:16] log for now. Eventually should reach the
+[01:43:18] database. Uh, yeah, open just made this
+[01:43:22] really easy, man. Uh, I wasn't expecting
+[01:43:25] it to be this easy. Um,
+[01:43:29] is there an extra set of
+[01:43:31] brackets somewhere?
+[01:43:34] Maybe not.
+[01:43:37] WS.end and then on open. All right. And
+[01:43:42] WS.Mes message. What's up with the types
+[01:43:44] here? Um,
+[01:43:48] where is this coming from?
+[01:43:53] Uh
+[01:43:58] where is this coming from? Ah they use a
+[01:44:00] different library. That makes total
+[01:44:02] sense.
+[01:44:04] Uh one add at types/WS.
+[01:44:07] And now wait for it.
+[01:44:11] Still waiting for it. Uh
+[01:44:14] where did I add WS? Did I add it in the
+[01:44:16] front end? I did indeed. So let's go to
+[01:44:18] front end package.json. JSON
+[01:44:23] and then get rid of uh what did we add?
+[01:44:26] WS websocket
+[01:44:29] WS
+[01:44:31] WS
+[01:44:33] and let's go to the back end which is
+[01:44:35] right here and do a bun add WS at types
+[01:44:39] /WS. And now all type errors go away.
+[01:44:43] Hopefully everything from the
+[01:44:45] conversation is now being logged. So now
+[01:44:47] let's try it one more time. One index.ts
+[01:44:49] TS on the back end, Mundev on the front
+[01:44:52] end. Let's go here. Let's create a new
+[01:44:56] interview for Herkat.
+[01:44:59] And once we reach the second screen, hi.
+[01:45:03] >> Hey there. Great to connect with you.
+[01:45:05] How's it going?
+[01:45:06] >> Good. How are you?
+[01:45:08] >> I'm doing fantastic. Thanks for asking.
+[01:45:10] So, what's on your mind today?
+[01:45:14] >> Are you not supposed to interview me?
+[01:45:17] Oh, we're flipping the script, huh?
+[01:45:21] >> Uh, all right. That doesn't look great.
+[01:45:24] Um, cannot set headers after they're
+[01:45:27] sent to the client is an error we got.
+[01:45:30] In it sideband did something weird, did
+[01:45:33] it? I don't think this ever initialized.
+[01:45:35] Uh, oh, idiot. I never called init
+[01:45:40] sideband. So, index.ts. I mean, it did
+[01:45:42] call it, but I never imported this. So,
+[01:45:44] let me do that. Cool.
+[01:45:46] call ID gives an error. Uh, assume it
+[01:45:50] does exist. I did log it. And there you
+[01:45:53] go. We did see it. Beautiful. That's is
+[01:45:55] my bad. Forgot to import the file. Let's
+[01:45:57] try it one more time. Marindex.ts low
+[01:46:00] close 3000. A new interview for her.
+[01:46:04] And now, wait for it.
+[01:46:08] Hi.
+[01:46:09] >> Hello. I'm here to interview you on your
+[01:46:12] computer science knowledge. Let's start
+[01:46:14] with your experience.
+[01:46:15] I have three years of experience.
+[01:46:20] >> I have three years of experience.
+[01:46:23] >> All right. With three years of
+[01:46:24] experience, let's dig a bit deeper.
+[01:46:27] First question, have you worked more on
+[01:46:29] front end, back end,
+[01:46:30] >> full stack?
+[01:46:32] >> Great. Since you have three years of
+[01:46:34] experience as a full stack developer,
+[01:46:36] let me ask a couple of questions. First,
+[01:46:39] can you describe
+[01:46:40] >> stop? Cool. All right. Uh I did stop it
+[01:46:44] and now I just want to see.
+[01:46:47] Uh
+[01:46:49] yeah, the logs are flooded. Um
+[01:46:52] which is
+[01:46:54] fine. Um the question really is how do
+[01:46:57] we get all the messages? Um which is
+[01:46:59] what we were interested in which is you
+[01:47:01] know what we'll we'll be eventually um
+[01:47:04] whatever uh
+[01:47:07] evaluating the user on. Um, I should
+[01:47:11] have actually inspected this during the
+[01:47:13] interview. Response.
+[01:47:15] It's like a good
+[01:47:18] Yeah, response. Seems like a good
+[01:47:20] message. Um,
+[01:47:23] total tokens, input tokens, uh, output
+[01:47:26] tokens. Uh, input token details. Output
+[01:47:29] token details on usage is something
+[01:47:31] we're not interested in. Audio is
+[01:47:33] something we're not interested in.
+[01:47:36] Output is probably something we're
+[01:47:38] interested in. Um, all right. Uh, what
+[01:47:41] else do we have? There's a bunch of
+[01:47:42] deltas which we're not interested in at
+[01:47:45] all. Oh,
+[01:47:47] uh,
+[01:47:50] started something. Response. None is
+[01:47:52] probably the only thing we're interested
+[01:47:53] in. So, what I'm going to do is in the
+[01:47:59] sideband connection
+[01:48:01] only worry about messages uh that have a
+[01:48:05] specific type. const message equal to
+[01:48:07] this thing.
+[01:48:16] And then if past message dot
+[01:48:21] let's see uh
+[01:48:24] type is response.
+[01:48:29] Then I would just log it for now.
+[01:48:34] past message. Uh, all right. Now, let's
+[01:48:37] try it one more time. Uh, restart the
+[01:48:39] back end,
+[01:48:41] you know, try giving an interview again.
+[01:48:42] Hello.
+[01:48:44] >> Hello. I'm here to ask
+[01:48:48] >> in English, please.
+[01:48:52] >> Please ask in English.
+[01:48:56] >> Bro, something's up with the model or my
+[01:48:58] prompt. One of the things like super
+[01:48:59] messed up. Uh, please use English only
+[01:49:03] during the interview.
+[01:49:06] All right, let's restart it. Let's
+[01:49:08] create a new interview. Uh, same user.
+[01:49:13] Start interview.
+[01:49:16] Hi.
+[01:49:18] >> Hello. Let's get started with the
+[01:49:20] interview. Can you tell me a bit about
+[01:49:22] your background in computer science?
+[01:49:24] >> Sure. Um, I have three years of
+[01:49:27] experience. I also did a bachelor's in
+[01:49:29] in CS.
+[01:49:31] >> Great. Thanks for sharing that. Let me
+[01:49:34] ask you a couple of questions based on
+[01:49:36] your experience. First question, can you
+[01:49:38] describe a challenging project you
+[01:49:40] worked on and
+[01:49:42] >> All right. U so the thing is I am
+[01:49:43] getting all the assistant messages which
+[01:49:45] is great. I am not getting all of my
+[01:49:48] messages. So I've probably missed a
+[01:49:50] certain messages response done.
+[01:49:56] All right, guys. We've hit a little bit
+[01:49:57] of a roadblock. Let's get into what the
+[01:50:00] roadblock is and what I think is one,
+[01:50:02] you know, generic fix that I can think
+[01:50:03] of right now. This is what our
+[01:50:05] architecture looks like. We have the
+[01:50:06] front end where the user is saying a lot
+[01:50:10] of things um and those audio packets
+[01:50:12] reach the OpenAI back end. The OpenAI
+[01:50:14] back end runs it through the model
+[01:50:16] outputs something and that output
+[01:50:18] through this sideband reaches us. This
+[01:50:21] the goal of the sideband is the back end
+[01:50:23] to let open AI know what should be done
+[01:50:25] during you know this specific voice call
+[01:50:26] which is doing an interview. The
+[01:50:28] sideband's other goal is for the
+[01:50:30] messages ideally both this and this to
+[01:50:33] reach the back end. Unfortunately that
+[01:50:35] is not happening. OpenAI right now does
+[01:50:37] not support um the user messages the
+[01:50:40] user transcription you know reaching
+[01:50:41] this back end through the sideband. Um
+[01:50:43] and hence you know we have to find a way
+[01:50:45] around this otherwise we'll only have
+[01:50:46] the assistant messages. you will never
+[01:50:48] have a log of the user message over
+[01:50:50] here. There are multiple ways of fixing
+[01:50:52] it. One is you know proxy the user's
+[01:50:54] audio through a server and do speech to
+[01:50:57] text on the server. Um possible
+[01:50:59] expensive can become problematic. We're
+[01:51:01] owning a lot of the audio infrastructure
+[01:51:03] in that case and you know if that's just
+[01:51:05] complicated if your audio if your server
+[01:51:06] goes down you know the audio sort of
+[01:51:07] crashes in this case all that owners is
+[01:51:09] on OpenAI um to ensure the audio
+[01:51:11] architecture. There's no real you know
+[01:51:12] WebRTC connections through our back end
+[01:51:14] which is generally if you can avoid it
+[01:51:16] avoid it. If you can offload your WebRTC
+[01:51:20] infrastructure to a provider do it. U
+[01:51:22] this case we are doing that but the
+[01:51:24] problem is we only get assistant
+[01:51:25] messages that can reach the database.
+[01:51:26] This guy never reaches the database
+[01:51:28] because we never receive it using
+[01:51:30] OpenAI. The solution is something like
+[01:51:34] this. Um let me just remove this for
+[01:51:36] now. This will come later. But
+[01:51:37] everything else if you look at what we
+[01:51:39] will have to do now is continue the rest
+[01:51:42] of the architecture that includes the
+[01:51:45] front end talking to OpenAI through web
+[01:51:47] RTC. This guy doing you know um finally
+[01:51:51] calculating the output the next question
+[01:51:53] and sending us the question in textual
+[01:51:56] format. So basically something like this
+[01:51:58] sending back the user audio using webtc
+[01:52:00] which you know runs over here. The user
+[01:52:02] is able to hear the next question. The
+[01:52:04] next thing that needs to happen is the
+[01:52:06] user's audio from the mic needs to be
+[01:52:08] converted to text somehow and reach the
+[01:52:11] back end as well. The user as they are
+[01:52:13] saying things whatever they say on this
+[01:52:16] browser itself or on an external server
+[01:52:19] that speech needs to be converted to
+[01:52:21] text. Thankfully speech to text is not
+[01:52:24] very expensive not very hard. You can do
+[01:52:26] it inside the browser you can do it
+[01:52:27] inside an external service. It will be
+[01:52:29] very cheap either way. Text to speech is
+[01:52:31] expensive. Speech to text is very cheap.
+[01:52:33] So we can actually you know use a
+[01:52:34] service like deepgram grammar there are
+[01:52:35] many right now if you want we can self
+[01:52:37] host our model as well um because text
+[01:52:39] to speech very cheap so the text to
+[01:52:41] speech very cheap so the user's audio
+[01:52:43] needs to be converted into text here and
+[01:52:45] you know through an HTTP layer needs to
+[01:52:46] reach the back end that way all of these
+[01:52:49] messages don't come from the browser
+[01:52:50] they directly come from here so the user
+[01:52:53] never sends us the assistant messages
+[01:52:55] user can never spoof that they received
+[01:52:57] easy questions the user can however you
+[01:53:00] know since this connection is from the
+[01:53:02] front end to the back the user can see
+[01:53:04] it a bit right if I ask it a question it
+[01:53:06] they might you know hit this end point
+[01:53:08] with the answer there are solutions
+[01:53:10] around this um if they're hitting this
+[01:53:12] end point with the answer then you know
+[01:53:14] anyways they knew the answer that is why
+[01:53:15] they're hitting it they might have
+[01:53:16] cheated but they can cheat in an
+[01:53:17] interview you know as well even if they
+[01:53:19] speak they can cheat an answer so it is
+[01:53:20] not a problem if they're sending us a
+[01:53:23] message right after they were asked a
+[01:53:24] question manually rather than speaking
+[01:53:26] it into a mic it is a challenge if the
+[01:53:30] user um you know um after the interview
+[01:53:33] ends sends us a bunch of responses by
+[01:53:35] googling later. If they hit this end
+[01:53:36] point after the interview and you know
+[01:53:38] keep piling up messages that is a
+[01:53:40] problem which can easily be fixed with
+[01:53:41] timestamps. Everything that comes from
+[01:53:43] the assistant add a time stamp through
+[01:53:45] it. Okay, this came at this time.
+[01:53:46] Everything that comes from the the user
+[01:53:50] also add a time stamp to it. If you ever
+[01:53:52] feel that an answer is much later
+[01:53:55] than when the question was asked, you
+[01:53:57] know for a fact that the user cheated.
+[01:53:59] They in the end dumped a bunch of
+[01:54:00] messages through this open channel that
+[01:54:02] we have and you can let that know to the
+[01:54:05] final LLM
+[01:54:07] the final LLM whose job is to actually
+[01:54:09] you know um find the results for the
+[01:54:12] user. Eventually the we need to do an LM
+[01:54:14] call that goes through the full
+[01:54:16] transcript and finds the solution or
+[01:54:18] finds how well the user performed. That
+[01:54:21] can thankfully u now be still done.
+[01:54:24] There is some possibility of cheating
+[01:54:25] but we can get rid of that cheating by
+[01:54:27] adding to the system prompt here. Okay,
+[01:54:29] you know there are timestamps with every
+[01:54:30] message and if you feel like the user
+[01:54:32] has later later answered a bunch of
+[01:54:34] questions um that were asked at a
+[01:54:35] specific time stamp but they took more
+[01:54:36] than 15 minutes to answer it that means
+[01:54:38] they have cheated for sure. Given that
+[01:54:40] we understand this let's get into the
+[01:54:42] next part. The next part is going to
+[01:54:43] cover how do we build this speechtoext
+[01:54:46] pipeline. Um we're going to use deepgram
+[01:54:48] but again there are many ways to do it.
+[01:54:49] Feel free to use either. Um and once
+[01:54:51] we've done that we'll start dumping
+[01:54:53] these to the back end. So, we'll expose
+[01:54:54] another endpoint on the back end. And
+[01:54:55] then finally, we'll create a
+[01:54:56] transcription endpoint where the user
+[01:54:58] can finally see the results. Without any
+[01:54:59] further ado, let's get into that.
+[01:55:03] All right, let's get into the
+[01:55:04] speechtoext bit. I have used Dgram in
+[01:55:07] the past. As you can see, I had like
+[01:55:08] $200 worth of credit. I've spent like
+[01:55:10] $60, but I've never really written this
+[01:55:12] by hand. I coded whenever I integrated
+[01:55:16] this in a place. Uh, today for the first
+[01:55:18] time, we're going to uh do this from
+[01:55:21] scratch. What we want is speech to text.
+[01:55:23] Let's look at the docs. Uh this is fine,
+[01:55:27] but
+[01:55:29] I need docs for uh NodeJS, which I'll
+[01:55:34] probably find here. Let's see.
+[01:55:39] Node. I see nothing.
+[01:55:42] JS SDK. Exactly what we need.
+[01:55:45] Uh hopefully they have some docs. Okay.
+[01:55:48] Bun add at deepgram/ SDK. First thing we
+[01:55:52] need to do probably on our front end. So
+[01:55:54] let me do a cd front end one add the SDK
+[01:56:00] create a new debug client dot connect
+[01:56:02] with the model a bunch of things uh
+[01:56:06] run message delta result connection on
+[01:56:09] open this thing. H
+[01:56:13] thing is we already have an audio track
+[01:56:15] and we want to sort of you know we want
+[01:56:18] this guy to listen on it. Uh so let's
+[01:56:21] see where is speech to text uh real time
+[01:56:25] speech recognition uh might be it but
+[01:56:33] I'm sure there's something else I can
+[01:56:35] find.
+[01:56:49] Oh, audio data.
+[01:56:51] What is audio data? Okay, we found
+[01:56:53] something. Let's
+[01:56:55] go to our let's go to random
+[01:57:00] let's go to the main interview page. Um,
+[01:57:02] and let's for some time
+[01:57:06] uh comment all of this logic so that
+[01:57:08] we're not hitting OpenAI every time I'm
+[01:57:10] testing. Um
+[01:57:12] given that uh
+[01:57:15] what we want is we actually want some of
+[01:57:18] this. We want
+[01:57:21] uh
+[01:57:24] there we go.
+[01:57:26] Up until this point we need everything.
+[01:57:28] And let me just uncomment this as well.
+[01:57:30] We don't want any of this yet. Uh we
+[01:57:32] don't want to hit uh OpenAI. Uh and
+[01:57:34] given we have this MS which is you know
+[01:57:36] the audio track. I don't know why I
+[01:57:38] called it MS. Uh what we want is here we
+[01:57:42] want deep added. Uh so I'm going to now
+[01:57:46] import deep create a new client. Uh
+[01:57:50] I probably need you know some sort of a
+[01:57:52] secret probably an FML token again on
+[01:57:54] the front end. Um which I know that you
+[01:57:56] can create using this. Uh
+[01:58:00] I think all of this logic is fine. The
+[01:58:02] only difference now is
+[01:58:07] okay. Bunch of problems here.
+[01:58:10] Authorization is missing. Okie dokie. Uh
+[01:58:14] what do you need here?
+[01:58:17] A string. Probably an API token, I would
+[01:58:20] hope. So let's let's create a an API
+[01:58:23] key, which you know, again, you don't
+[01:58:24] create this API key uh and put it on the
+[01:58:27] front end. I'm doing it for now. Um but
+[01:58:30] ideally this should should be on the
+[01:58:31] back end. We should create FML tokens
+[01:58:33] for all of these but it's fine for now.
+[01:58:35] Um and now comes the main part. How do I
+[01:58:38] send audio? Uh
+[01:58:41] hold on.
+[01:58:44] Ah send audio data. It's this thing
+[01:58:46] right here. Now comes the question of
+[01:58:48] how do you send audio data and what
+[01:58:49] exactly does this expect? And the answer
+[01:58:51] is
+[01:58:53] a string an array buffer a blob or an
+[01:58:56] array buffer view. Um we have audio
+[01:59:00] here. We somehow need to
+[01:59:05] convert this audio track into um you
+[01:59:08] know bytes. Uh
+[01:59:12] what's the best way to do it? Their API
+[01:59:14] refs doesn't have anything. Let's look
+[01:59:15] at examples. Uh
+[01:59:18] speech to text is what we need.
+[01:59:23] Uh
+[01:59:26] this text speech is text to speech
+[01:59:28] streaming uh
+[01:59:30] transcription live websocket to might be
+[01:59:33] it. Uh
+[01:59:39] it's fine. How do you send it data is
+[01:59:41] the question there? Uh that doesn't
+[01:59:43] work. That's a create read stream. What
+[01:59:44] we have is a mic. Uh
+[02:00:01] that should probably do it.
+[02:00:05] We are logging this here. So let's see
+[02:00:07] if it does it or not. What I've done is
+[02:00:09] on top of the user's stream that we're
+[02:00:11] anyway sending to OpenAI, I created a
+[02:00:14] media recorder um which is usually used
+[02:00:16] to you know dump this audio eventually
+[02:00:18] locally to the user's machine. But in
+[02:00:20] our case, we're going to wait for bytes
+[02:00:22] on this specific media stream um or this
+[02:00:24] media recorder. Every time we get bytes,
+[02:00:26] we're just going to forward it via the
+[02:00:28] connection. And I don't see any type
+[02:00:29] errors here. So I think we should be
+[02:00:30] fine. Um let's
+[02:00:33] make it do its thing. So let's do a
+[02:00:35] bunddev on the front end. Even though it
+[02:00:38] says it's already running, let's restart
+[02:00:41] bund on the back end or bun index.ts and
+[02:00:46] then go to localhost col 3000
+[02:00:49] g give it a GitHub URL and hopefully
+[02:00:53] we connect to deep gram and everything
+[02:00:55] that I'm going to talk about now gets
+[02:00:58] logged. Never mind. Does not work.
+[02:01:01] Probably because
+[02:01:04] this SDK wasn't meant for the front end.
+[02:01:07] Um,
+[02:01:09] well, the good thing is,
+[02:01:13] yeah, the good thing is this is possible
+[02:01:15] directly via websockets or we can add
+[02:01:20] a polyfill. Uh,
+[02:01:23] one of the two. Um what exactly were you
+[02:01:26] looking for when you did not find
+[02:01:28] process sir? Uh let's see go to the
+[02:01:32] console go over here
+[02:01:35] somewhere here you oh you were looking
+[02:01:38] for process
+[02:01:41] en uh
+[02:01:43] yeah get o request who was calling you.
+[02:01:49] Uh yeah this will be hard to debug. um
+[02:01:54] connect browser to deepgram
+[02:02:01] create a new websocket connection. Let's
+[02:02:03] do that. So let's get rid of this guy
+[02:02:07] and let's add this guy. Uh we have an
+[02:02:11] API key already which is somewhere here.
+[02:02:13] Let me paste it here. Again this is a
+[02:02:16] prod API key. Should not use it. Uh, and
+[02:02:22] how do I send the message though? Uh, is
+[02:02:25] that it? Uh,
+[02:02:28] okie dokie. Uh,
+[02:02:31] don't need this. Don't need this.
+[02:02:35] Don't need this. Don't need this.
+[02:02:38] Again only on socket.onopen or something
+[02:02:41] like that. This should happen, right? Uh
+[02:02:43] what we can do is uh socket
+[02:02:47] dot on connect uh on open.
+[02:02:52] There we go. Uh is when we create the
+[02:02:55] media recorder and do everything else
+[02:02:57] with it. So something like this.
+[02:03:00] And there we go.
+[02:03:05] Hopefully this does the same thing. And
+[02:03:06] now whatever I receive on the websocket
+[02:03:09] stream
+[02:03:10] uh which you know yeah this should do
+[02:03:12] it. We receive a message that we parse
+[02:03:15] and then
+[02:03:17] there's a lot of things here. We'll see
+[02:03:18] what what the right thing is but
+[02:03:19] hopefully this transcript that gets
+[02:03:21] printed is going to be you know me
+[02:03:22] talking. Let's see if that works or not.
+[02:03:25] Refresh. Uh hello hello hello. No errors
+[02:03:28] which is good. Are we logging something?
+[02:03:31] Ah seems like we are. Haha.
+[02:03:34] Beautiful. This is exactly what I
+[02:03:36] needed. As I keep on getting responses
+[02:03:38] from deep,
+[02:03:39] I am going to dump them to the back end.
+[02:03:43] You know, probably 10 seconds at a time
+[02:03:46] or something like that.
+[02:03:48] Beautiful. That's one. Now comes the
+[02:03:51] bigger question.
+[02:03:53] Does this can this media stream be
+[02:03:55] shared with OpenAI? I am unsure.
+[02:03:57] Refresh. Hello.
+[02:04:03] Hi.
+[02:04:04] Hello. I'm here to conduct an interview
+[02:04:06] on your computer science knowledge.
+[02:04:08] >> Okay. I think I'm very interested in
+[02:04:10] that.
+[02:04:12] >> Great. Let's get started. Could you tell
+[02:04:14] me a bit about your
+[02:04:15] >> I think that does it, guys. Uh man, was
+[02:04:18] this not trivial. But now we're able to
+[02:04:21] log uh
+[02:04:25] our transcript on the front end and we
+[02:04:27] just have to expose another backend
+[02:04:28] endpoint where we can send it. So what's
+[02:04:31] really left is wrapping up the backend
+[02:04:33] endpoints putting both the user messages
+[02:04:36] and the messages of um the LLM in the
+[02:04:42] database and then the final transcript.
+[02:04:44] Let's do that next. Let's wire up com
+[02:04:46] everything next. And once we've done
+[02:04:48] that, we're going to get into the more
+[02:04:50] complicated part which is going to be uh
+[02:04:51] not the complicated part, you get the
+[02:04:53] last part which is going to be
+[02:04:54] generating the final result and
+[02:04:55] transcription for the user. Then some UI
+[02:04:57] test.
+[02:05:01] Funniest thing happened, guys. You
+[02:05:03] wouldn't believe it. Um, this other mic
+[02:05:05] of mine that I have, uh, it turns green
+[02:05:07] or red when it's not working. It was
+[02:05:09] green the whole time. It suddenly
+[02:05:10] stopped working. Um, so I wrote a bunch
+[02:05:12] of code. I'll take you through it. But
+[02:05:14] once I wrote it, I felt like my mic was
+[02:05:17] working because it was green. I went to
+[02:05:19] the screen and I've been constantly
+[02:05:21] trying to debug what went wrong probably
+[02:05:23] for 20 minutes because I feel like my
+[02:05:25] mic's working and suddenly both a
+[02:05:27] deepgram and open air are not responding
+[02:05:28] and not working because they're not
+[02:05:30] receiving any audio because my mic was
+[02:05:31] off. Um but the last 20 minutes of video
+[02:05:34] I basically wrote some code which let me
+[02:05:36] show you. Um I basically you know wrote
+[02:05:38] what you would could have expected. I
+[02:05:40] thought this is what you know broke it
+[02:05:42] which is me sending the GitHub metadata.
+[02:05:44] Probably did not. So let me reintroduce
+[02:05:47] that. Now in this function in its
+[02:05:49] sideband I also added the GitHub
+[02:05:50] metadata so that the user can actually
+[02:05:52] you know uh the LM actually has context
+[02:05:54] about the user which also means in my
+[02:05:57] create interview endpoint sorry the the
+[02:06:00] second endpoint the user hits with their
+[02:06:01] STP um I not here directly over here my
+[02:06:05] I'm just passing the interview ID and
+[02:06:07] right over here checking in the database
+[02:06:09] if the interview ID exists and getting
+[02:06:11] the user's GitHub metadata from here
+[02:06:13] putting it over here that's number one
+[02:06:14] number two as we receive messages which
+[02:06:17] is from OpenAI. I'm basically, you know,
+[02:06:19] parsing a very complex object that they
+[02:06:22] send which looks something like uh this
+[02:06:29] excuse me um this is the object we
+[02:06:31] receive. So you know this content is an
+[02:06:33] array and this output is an array. So we
+[02:06:34] just flatten the whole thing and you
+[02:06:36] know um merge them together and that is
+[02:06:38] what we store in the database. This
+[02:06:39] YouTube video is nothing I was seeing.
+[02:06:41] It's actually you know I was me trying
+[02:06:42] to check if my speakers are down or
+[02:06:44] something. Um so we get the message we
+[02:06:46] dump that message in the database. I
+[02:06:48] haven't tested this yet. So we'll test
+[02:06:49] it together. Um and uh that is the
+[02:06:53] assistant message reaching the database.
+[02:06:55] So this you know logic that is added.
+[02:06:57] Earlier I was just logging it. Now I'm
+[02:06:59] actually putting it in the database. The
+[02:07:01] second thing I added is a new endpoint
+[02:07:03] which is this / API/v1/ session/
+[02:07:06] interview ID endpoint that a user can
+[02:07:07] hit uh from their browser and then
+[02:07:09] message will get saved in the database.
+[02:07:11] One more thing I have done is scheme.
+[02:07:12] Prisma I added a new created at field
+[02:07:15] and I remigrated my database because now
+[02:07:17] I actually want to in the database store
+[02:07:19] u when a message was received because
+[02:07:21] that will be needed in the final
+[02:07:23] transcript. The thing that is left now
+[02:07:25] um I have a mic in my hand and hence
+[02:07:27] I'll type with just one hand is
+[02:07:29] somewhere here that we go I need to you
+[02:07:33] know I can again send it directly once
+[02:07:35] or I can do it uh you know every 50
+[02:07:39] seconds or every minute. That probably
+[02:07:40] makes more sense. Uh but you know for
+[02:07:42] now I'll just send it like this u
+[02:07:43] axios.post post probably the backend
+[02:07:46] endpoint is a variable that we have uh
+[02:07:50] let's see there we go slash what was the
+[02:07:54] URL that we just created for the user to
+[02:07:56] send their messages to uh the browser it
+[02:07:59] was this thing right here so let me copy
+[02:08:02] that let me go back here let me paste
+[02:08:04] that um and what we need to send is the
+[02:08:07] actual message which is going to be this
+[02:08:09] transcript
+[02:08:10] transcript um and
+[02:08:15] the interview ID which is going to be
+[02:08:21] um probably somewhere here. Interview
+[02:08:24] ID. There we go. So just copy that and
+[02:08:26] paste that. That should hopefully tell
+[02:08:27] the back end you know the user is
+[02:08:29] sending the messages which is the
+[02:08:31] transcript that we're receiving from
+[02:08:32] deep ground. Hopefully that works in the
+[02:08:34] first go. It may or may not. So let's
+[02:08:36] try an interview. And again I've been
+[02:08:38] circling this with this screen for 30
+[02:08:39] minutes. So I hope this time that
+[02:08:42] doesn't happen. Let me copy my GitHub
+[02:08:43] link. Let me paste it over here. Let me
+[02:08:45] click on start interview. And it breaks
+[02:08:48] because the back end is down. So, let me
+[02:08:49] restart the back end.
+[02:08:52] And let's try that one more time. Paste
+[02:08:55] it.
+[02:08:56] Run it. And now,
+[02:09:01] hello.
+[02:09:05] Anyone there?
+[02:09:07] >> Hello. Yes, I'm here. Are you ready for
+[02:09:09] the interview? I'll ask you a couple of
+[02:09:11] questions based on your experience in
+[02:09:13] computer science. Let's get started.
+[02:09:16] >> Sounds good. Do you already know about
+[02:09:18] me though, or should I give more
+[02:09:19] context?
+[02:09:21] >> I have some idea about your projects
+[02:09:23] from your GitHub profile, but it would
+[02:09:25] be great to hear more directly from you
+[02:09:27] about your team.
+[02:09:27] >> I think we can just get into the
+[02:09:28] interview. Can you just ask me a
+[02:09:29] question?
+[02:09:31] >> Absolutely. Let's dive in. First
+[02:09:33] question, I see you've worked on a
+[02:09:35] project involving an AI trading agent.
+[02:09:37] Can you tell me about one of the biggest
+[02:09:39] technical challenges you faced while
+[02:09:41] building?
+[02:09:41] >> Just creating the order finally and
+[02:09:43] latency managing the latency with the
+[02:09:45] server uh on the trading server.
+[02:09:48] >> That sounds quite challenging indeed. My
+[02:09:50] next
+[02:09:51] >> Okay, we can end the interview now.
+[02:09:53] >> Understood. Thank you for your time. If
+[02:09:56] you ever want to continue or have more
+[02:09:57] discussions, feel free to reach out.
+[02:10:01] >> Let's migrate the database.
+[02:10:05] Sorry, not migrate the database. Let's
+[02:10:06] check the database out. Uh, which should
+[02:10:09] be
+[02:10:11] 1x
+[02:10:14] Prisma Studio.
+[02:10:22] And let's see if transcripts were
+[02:10:23] created or messages were created. There
+[02:10:25] we go. Um,
+[02:10:28] seems like I messed a few things up.
+[02:10:30] What got stored was object object from
+[02:10:33] the assistants and nothing was stored on
+[02:10:36] the user. Great. I've messed things up.
+[02:10:40] Uh
+[02:10:42] let's go back here. This will involve a
+[02:10:44] bunch of logging. Um let's figure this
+[02:10:47] one out first. Uh
+[02:10:50] oh. Join. I did that right. There should
+[02:10:53] be a string. It is a string. Uh,
+[02:10:56] am I missing something on? Oh, do
+[02:10:59] filter. Yeah, I probably have to do a
+[02:11:01] dot map. No, dot map
+[02:11:07] X would be X dot uh transcript
+[02:11:14] dot join. So, that should fix the first
+[02:11:15] part. Why is the second part not
+[02:11:17] working? Um, API session interview ID.
+[02:11:21] That should be fine. and
+[02:11:24] AP V1 session interview ID. That should
+[02:11:26] be fine. Uh, as we receive messages, we
+[02:11:33] I think I missed something.
+[02:11:35] Yeah, I'm an idiot. Uh, these two end
+[02:11:38] points are the same. Um, slash user
+[02:11:43] response or something like that. I know.
+[02:11:46] User slash response.
+[02:11:48] There we go. Um,
+[02:11:51] cool. Uh what's the problem here?
+[02:11:58] Cool. Uh so let me just copy this.
+[02:12:02] Hopefully you guys get the problem. I
+[02:12:04] had the same sub rout in both the places
+[02:12:06] which is incorrect. Uh session/
+[02:12:09] user/response.
+[02:12:11] Uh it says response
+[02:12:15] now. And let's remove a slash here. Save
+[02:12:18] it. Go back. U says response here. Save
+[02:12:22] it. Beautiful. I think
+[02:12:25] okay. I don't know what I did there. I'm
+[02:12:28] typing with one hand, so do apologize.
+[02:12:31] Let's see, guys. Let's restart this and
+[02:12:33] hopefully I'm a little more confident
+[02:12:34] this time. Uh
+[02:12:37] one index another interview. Man, that's
+[02:12:39] getting like anxiety inducing now. I
+[02:12:41] have too many interviews lined up.
+[02:12:44] GitHub. Oh, you you guys want to see
+[02:12:46] that?
+[02:12:49] github.com/hkat.
+[02:12:53] Copy it
+[02:12:56] and paste it here.
+[02:13:02] Okay, one more time.
+[02:13:05] Hello.
+[02:13:08] >> Hello. Let's dive into the interview.
+[02:13:10] Could you start by telling me a bit
+[02:13:11] about your experience in computer
+[02:13:13] science?
+[02:13:13] >> You already have access to my GitHub,
+[02:13:14] right? Just get it from there.
+[02:13:17] Yes, I do. I can see you have experience
+[02:13:19] with projects related to gaming,
+[02:13:21] augmented reality, competitive coding,
+[02:13:23] and even AI trading agents. Let me ask
+[02:13:26] you the first question. Can you explain
+[02:13:28] a challenging problem you faced while
+[02:13:30] building your AI trading agent and how
+[02:13:32] you resolved it?
+[02:13:33] >> Funny to ask the same question again.
+[02:13:34] Uh, can you end the interview now?
+[02:13:37] >> I understand. You'd like to wrap up the
+[02:13:39] interview. Let me ask one quick final
+[02:13:41] question. Based on your experience with
+[02:13:43] AIdriven projects, can you share a
+[02:13:46] challenge you face while
+[02:13:47] >> Bye-bye.
+[02:13:49] All right, let's see.
+[02:13:51] Uh,
+[02:13:54] Prisma Studio, go back here.
+[02:13:58] Messages and there we go. I see a no.
+[02:14:02] Uh, do I get from there? Yes, I do.
+[02:14:05] Experience hello. There you go. I have
+[02:14:07] all the assistant
+[02:14:10] messages.
+[02:14:12] Uh I have all the user messages. I think
+[02:14:14] we're good to go, guys. Uh yeah, there
+[02:14:17] are a few object objects, but I think
+[02:14:18] they're the older ones. Is there a
+[02:14:19] created at here? Let's just
+[02:14:22] uh sort it.
+[02:14:25] Yeah, there we go. Hello. Hello. Do you
+[02:14:27] access for GitHub? Yes, I do. Funny as a
+[02:14:30] single thing. No,
+[02:14:33] you could. The order looks fine as well.
+[02:14:34] I'm pretty much sorted. um they're in
+[02:14:37] the right order. I you know it asks I
+[02:14:40] did something it asked a question I
+[02:14:41] answered. It asked a question I answered
+[02:14:43] so on and so forth. Um if you sort it by
+[02:14:45] time the order looks perfect. One last
+[02:14:47] thing that is left which is we need to
+[02:14:49] let create like a result screen. Um of
+[02:14:51] course we need to fix the UI but other
+[02:14:52] than that um the user should see a score
+[02:14:55] out of 10 eventually when they click on
+[02:14:57] you know exit. Um so we need another LM
+[02:15:00] call that we need to you know um hit the
+[02:15:02] back end and uh give the user a score
+[02:15:04] out of 10. Let's do that next.
+[02:15:08] All righty folks, let's wrap it up. We
+[02:15:11] need another front end screen of the
+[02:15:14] results page. So, let me quickly create
+[02:15:16] is there a folder called pages? Maybe
+[02:15:19] not. So, let's just create one here.
+[02:15:22] Result.tsx.
+[02:15:23] There already is one. Beautiful. Uh,
+[02:15:26] this guy's job is to hit the back end uh
+[02:15:30] on an endpoint that we're going to
+[02:15:32] define very soon. uh and probably pull
+[02:15:35] it constantly because it might happen
+[02:15:36] that the result is not yet ready. Uh so
+[02:15:39] let's do something like uh this con
+[02:15:44] result, set result equal to use state.
+[02:15:47] Uh this can probably be a more complex
+[02:15:49] object. Doesn't have to be like a score.
+[02:15:51] Um you know it can be two things. score
+[02:15:54] uh which is you know let's make it zero
+[02:15:56] initially and then
+[02:15:58] uh feedback that is going to be uh a
+[02:16:03] string and then maybe the transcript uh
+[02:16:07] which is going to be like an array of
+[02:16:09] strings or maybe array of uh type which
+[02:16:13] is going to be either assistant or user
+[02:16:17] and then content which is string. So you
+[02:16:20] can see the transcript of all the
+[02:16:21] messages or the conversation that you
+[02:16:22] did. Uh
+[02:16:31] uh result would look something like
+[02:16:34] this. So that's going to be transcript
+[02:16:38] and then score number
+[02:16:42] and then feedback which is going to be a
+[02:16:46] string. We can make this more complex,
+[02:16:47] right? You can have like score based on
+[02:16:49] their behavior, their communication,
+[02:16:50] their uh I don't know communication will
+[02:16:53] be hard because we're doing speech to
+[02:16:55] text. Uh but you know a bunch of other
+[02:16:57] things their technical abilities their
+[02:17:00] social abilities so on and so forth. Uh
+[02:17:02] let me make this uh
+[02:17:06] use state of result. um
+[02:17:12] transcript transcript this is going to
+[02:17:15] be an array and you know we simply need
+[02:17:18] to hit the back end now get slash uh
+[02:17:23] backend endpoint or back end url/ ai/v1/
+[02:17:28] result uh
+[02:17:31] slash interview ID
+[02:17:35] interview ID
+[02:17:39] and And this we're going to get from the
+[02:17:41] params. So use params. Yeah, there we
+[02:17:44] go.
+[02:17:49] Beautiful. Uh that should do it. Con
+[02:17:52] response or you know dot then response
+[02:17:56] uh set result response dot data. Um and
+[02:18:01] then maybe just maybe uh we should also
+[02:18:05] um you know do this on an interval. So
+[02:18:08] set interval
+[02:18:12] do the same thing uh every 5 seconds
+[02:18:15] maybe uh return just clear the interval
+[02:18:19] whenever the
+[02:18:21] effect goes away. So let interval id
+[02:18:23] equal this thing and then clear interval
+[02:18:27] interval ID. That should do it. Uh let's
+[02:18:28] implement the backend endpoint
+[02:18:32] over here. So that's going to be do we
+[02:18:34] have a result here? We don't. We should
+[02:18:37] probably have uh a result you know uh oh
+[02:18:40] interview status we have interview we
+[02:18:44] have so probably somewhere here uh so
+[02:18:45] there is a score we need to add feedback
+[02:18:47] here and then we're good to go feedback
+[02:18:50] uh optional string uh
+[02:18:54] migrate the DB
+[02:18:57] added feedback
+[02:18:59] and now this endpoint should be easy
+[02:19:02] enough app.tget get
+[02:19:07] slashin id
+[02:19:11] and here what we want is uh await prisma
+[02:19:15] dot
+[02:19:17] interview dot find first
+[02:19:21] where id is rec.params dot interview id
+[02:19:29] and include the transcript. So include
+[02:19:32] trans
+[02:19:34] uh me
+[02:19:39] every interview should have a bunch of
+[02:19:41] messages, right? Yeah. Conversations.
+[02:19:45] All righty. Uh now we need to map this
+[02:19:48] correctly. So you know basically
+[02:19:49] something like rest.json.
+[02:19:51] What does the result enum look like? It
+[02:19:54] has a transcript.
+[02:19:57] script would be interview.m
+[02:20:01] conversation dot map
+[02:20:05] C uh it'll be
+[02:20:09] type C dot type and then content I think
+[02:20:15] C dot message there we go u that should
+[02:20:18] be one um maybe created at but uh yeah
+[02:20:22] maybe created at
+[02:20:28] every message had created that right if
+[02:20:29] I'm not wrong uh it did I didn't
+[02:20:33] regenerate the client so let me
+[02:20:37] uh
+[02:20:39] perexprisma
+[02:20:41] generate
+[02:20:42] and now hopefully dot create there we go
+[02:20:45] um let's add that here as well uh
+[02:20:52] created at which will be a date
+[02:20:54] hopefully U
+[02:21:00] sorry not here here
+[02:21:04] beautiful and then message which is you
+[02:21:06] know logged
+[02:21:10] here uh after they're sorted. So what we
+[02:21:12] can do is result dot score and then
+[02:21:17] feedback
+[02:21:19] result dot feedback and then transcript
+[02:21:24] can simply be you know result dot sort
+[02:21:28] uh ecom b a dot
+[02:21:33] uh result
+[02:21:35] dotranscript dot sort of a dot
+[02:21:38] created as lesson bcreated at or you
+[02:21:41] minus oh
+[02:21:44] I don't know if you can do it probably
+[02:21:46] can uh dot
+[02:21:49] get time
+[02:21:55] bunch of squigglies uh
+[02:22:00] oh okay uh dot map
+[02:22:04] uh xc content that should be fine uh but
+[02:22:07] ideally something like
+[02:22:11] uh x dot type
+[02:22:15] followed by x dot content.
+[02:22:19] That should do it. Um and in case
+[02:22:23] the backend doesn't have a
+[02:22:26] score yet. Oh, that's just the
+[02:22:28] transcript. Uh
+[02:22:31] score would be interview dot oh
+[02:22:35] score. And then uh what was the last
+[02:22:38] thing?
+[02:22:40] Conversation score status status should
+[02:22:43] change
+[02:22:45] actually should it
+[02:22:48] doesn't matter for now. Uh
+[02:22:50] feedback which would be interview dot oh
+[02:22:55] feedback uh if not interview
+[02:23:03] uh status. So
+[02:23:08] message uh interview not found. Uh but
+[02:23:13] if the interview is found is why you
+[02:23:15] need to turn all of this but you need to
+[02:23:16] start a process if the status of the
+[02:23:19] interview is you know already um
+[02:23:23] pending. If interview dot status is
+[02:23:27] pending um in that case
+[02:23:34] what is the sorry in progress
+[02:23:39] what is the default value status
+[02:23:41] interview status there is no default
+[02:23:43] value okay uh in progress
+[02:23:48] should we then end it I don't know uh
+[02:23:50] there should be another status here uh
+[02:23:52] post processing or something like that.
+[02:23:54] Uh but I think this is fine for now. Um
+[02:23:57] if it is in progress then
+[02:24:00] we need to basically hit the llm here.
+[02:24:02] So
+[02:24:04] axios dot again I already have a gemini
+[02:24:06] API key. So let me put it here really
+[02:24:09] quickly. uh Gemini
+[02:24:12] API key equal to uh
+[02:24:16] let's see let me quickly get mine
+[02:24:23] I can just ask Gemini to summarize you
+[02:24:25] know give the user points feedback so on
+[02:24:26] and so forth uh ish close come on close
+[02:24:30] there we go uh does that work
+[02:24:35] dismiss
+[02:24:37] it does work so let me copy the API I
+[02:24:39] key. Let me paste it
+[02:24:43] here. And then
+[02:24:46] I basically want to send this request
+[02:24:48] with ideally uh
+[02:24:55] there's a lot of things here but should
+[02:24:57] be fine. Let me just create another
+[02:24:58] function. So another file called
+[02:25:01] result.ts.
+[02:25:03] Export const uh calculate result. Uh
+[02:25:08] it'll take basically a bunch of messages
+[02:25:11] as an input uh which is going to be an
+[02:25:15] array of uh type uh assistant or user
+[02:25:22] and then me message string. I think that
+[02:25:26] should be fine. And then maybe create an
+[02:25:27] ad.
+[02:25:29] a string and then what we want is to hit
+[02:25:34] uh Google's or Gemini uh
+[02:25:39] LLM
+[02:25:43] this thing right here and
+[02:25:46] then do an Axio request
+[02:25:49] and whatever response you get log it.
+[02:25:52] But
+[02:25:53] uh
+[02:25:56] bigger thing is uh
+[02:26:01] we need to basically have a JSON mode
+[02:26:03] here which will be tough. Uh
+[02:26:09] JSON mode in Gemini
+[02:26:12] structured outputs on actually we do
+[02:26:15] need generate content only. We don't
+[02:26:16] really need the we don't need to stream.
+[02:26:19] Oh this guy doesn't stream anyway.
+[02:26:20] content. How do you do that? Oh, there
+[02:26:23] we go. Perfect. Uh, that should be easy
+[02:26:26] enough. One add
+[02:26:28] zord
+[02:26:30] and then import Z from sword. create the
+[02:26:33] object which in our case is going to be
+[02:26:35] uh you know um output schema
+[02:26:40] would involve feedback for the user uh
+[02:26:47] feedback for the user and then a score
+[02:26:50] for the user which is an integer
+[02:26:53] uh score out of 10 for their interview.
+[02:26:57] That should be fine. Uh
+[02:26:59] okay, we'll have to change this. We'll
+[02:27:01] have to use this uh API key. Oh, one add
+[02:27:06] at what is it? Uh Google/JI
+[02:27:12] and import that
+[02:27:16] API key. Oh, see Daisy
+[02:27:20] would be pro basically the same thing I
+[02:27:22] had here.
+[02:27:26] There we go. Uh, and now rather than
+[02:27:28] doing all of this, let's make it simple.
+[02:27:32] Let's just use the SDK. Um,
+[02:27:41] content would be the result prompt. Let
+[02:27:45] me just write result prompt here. Let me
+[02:27:48] make move this ahead a bit. uh
+[02:27:52] and
+[02:27:56] const equal to uh hi you are an expert
+[02:28:01] or not hi you are an expert evaluator
+[02:28:05] your job is to evaluate the user's
+[02:28:09] interview um give them a score out of 10
+[02:28:14] and also let them know any feedback you
+[02:28:18] have about there interview um
+[02:28:24] something like this and response format
+[02:28:27] this thing and what is zod to JSON
+[02:28:30] schema that is something
+[02:28:34] let me quickly add that as a dependency
+[02:28:40] one add this thing and now hopefully
+[02:28:44] uh this would be
+[02:28:47] output schema
+[02:28:51] What's the problem here? Uh, recipe
+[02:28:53] schema.
+[02:28:55] What's the problem here?
+[02:29:02] Am I missing something? Do you need the
+[02:29:03] type or something? No, this should be
+[02:29:04] fine. Uh, I don't know. Says it is
+[02:29:08] wrong. But let's see.
+[02:29:13] con uh result equal to
+[02:29:17] response uh oh sorry uh output schema
+[02:29:23] dot parse this thing and if everything
+[02:29:25] is good we get the result so
+[02:29:32] something like this um that should be
+[02:29:34] fine
+[02:29:37] I mean something is wrong
+[02:29:41] here for some reason But uh
+[02:29:44] oh, okay, that's not great. Uh,
+[02:29:48] config response format. Response format.
+[02:29:54] Nope. Config.
+[02:29:57] Is there response format here? There
+[02:29:59] isn't.
+[02:30:02] Uh,
+[02:30:04] this is a string. Does this return a
+[02:30:05] string? I don't know. Let me make this a
+[02:30:09] little more descriptive. Please return
+[02:30:11] only a JSON which has which looks like
+[02:30:15] this
+[02:30:19] feedback string and then score string.
+[02:30:24] Do
+[02:30:26] do not return any other text. I think
+[02:30:29] this should be fine. Um
+[02:30:32] and now and it should also pass the
+[02:30:33] user's transcript here. out.
+[02:30:38] User transcript
+[02:30:42] script
+[02:30:46] dot replace uh user transcript
+[02:30:51] with uh messages converted to a string.
+[02:30:56] Beautiful. Uh that should probably send
+[02:30:58] the right thing to the user. I think
+[02:31:00] this might not work. They might have
+[02:31:01] upgraded their SDK. Their SDK is
+[02:31:03] incorrect. I have no idea. Google has
+[02:31:05] doesn't have the best uh what do you
+[02:31:07] call it? Developer experience. Uh
+[02:31:10] assuming this does return you something,
+[02:31:11] this should be fine. This guy does its
+[02:31:13] thing. Calculates the result. And now
+[02:31:16] index.ts
+[02:31:18] needs to call this. And let's just await
+[02:31:21] this right here.
+[02:31:25] And now let's do a
+[02:31:29] interview
+[02:31:31] dot
+[02:31:33] conversations. And why is this
+[02:31:35] incorrect?
+[02:31:42] Data string. Okie dokie. Let's make a
+[02:31:44] date.
+[02:31:48] Cool. Uh it's the other thing. That's
+[02:31:51] the only thing. All righty.
+[02:31:53] uh const result equal to this thing. Um
+[02:31:58] now I should do a interview dot save
+[02:32:04] prisma dot uh interview dot update
+[02:32:09] where id is this inter rag.params params
+[02:32:13] dot interview ID. Uh and then set
+[02:32:19] uh status
+[02:32:22] to be done
+[02:32:27] data. There we go. Status should be done
+[02:32:30] now. Feedback should be result feedback.
+[02:32:41] Wait, there you go. Uh,
+[02:32:45] and score should be result docore and
+[02:32:47] once
+[02:32:50] I mean again we can just pull this also
+[02:32:51] which is also fine in which case you
+[02:32:53] know we should just return which I think
+[02:32:54] is fine. Um, so let's do this. Let's
+[02:32:57] just return and lazily get the results.
+[02:33:01] Um, so the first time you don't really
+[02:33:03] see the result but you'll keep pulling
+[02:33:04] you'll get the result eventually. Um,
+[02:33:06] which also means uh I can also do this
+[02:33:09] not equal to none. Um, yeah, that makes
+[02:33:13] sense. Go back to result.tsx tsx and
+[02:33:17] over here let's add another field called
+[02:33:20] status which could be done or uh
+[02:33:27] in progress or done in progress or
+[02:33:32] uh pre that means pre-in um status which
+[02:33:36] you know is pre let's say um and here we
+[02:33:39] can be like you know if status is equal
+[02:33:43] to
+[02:33:45] status equal equal to done only then
+[02:33:47] render these things else just render
+[02:33:50] like a loader
+[02:33:53] cool
+[02:34:00] moment of truth. I think we've done
+[02:34:02] everything. We've added a new page
+[02:34:03] called result.tsx whose job is to update
+[02:34:07] this variable and you know keep hitting
+[02:34:08] the server every few seconds. And maybe
+[02:34:10] just maybe we should also do this. Uh if
+[02:34:14] you ever get you know if it is response
+[02:34:18] data dot uh
+[02:34:23] status equal to none then also you can
+[02:34:27] clear the interval interval ID. Uh yeah
+[02:34:30] then you don't have to pull again. Um
+[02:34:34] if not response data dot
+[02:34:39] oh oopsy daisy u yeah there's a lot of
+[02:34:41] things happening here. We we don't have
+[02:34:43] to send it again the second time. Um but
+[02:34:45] it's fine. We we'll just roll with it
+[02:34:46] for now. We have a page that should
+[02:34:48] hopefully render the user's results. We
+[02:34:50] have a backend endpoint that is doing a
+[02:34:52] bunch of things. It gets the interview
+[02:34:54] from the back end. If it doesn't find
+[02:34:55] one, sorry, from the database, doesn't
+[02:34:57] find one, it lets the user know. If it
+[02:34:59] does find one, it gives the user the
+[02:35:00] current value and if the interview
+[02:35:01] status is not done, starts to calculate
+[02:35:03] the result. We should put some sort of a
+[02:35:05] log here. If u you know only one, this
+[02:35:07] should only happen once at a time. Um,
+[02:35:09] right now if I send this request like 20
+[02:35:10] times, it'll just hit the alarm 20
+[02:35:12] times, which is not great. Um, so like a
+[02:35:14] good edge case uh to do. Um, should add
+[02:35:17] some sort of a lock here. And other than
+[02:35:21] that, I think we should be good to go.
+[02:35:22] But never say that before testing, which
+[02:35:25] means it's time to test, guys. Um, my
+[02:35:27] biggest worry right now is that this
+[02:35:29] calculated result function, um, the
+[02:35:31] result that we get back, the text that
+[02:35:33] we get back is not correct, as in it's
+[02:35:34] not formatted correctly. So let's hope
+[02:35:37] that happens. I'll also log it. U with
+[02:35:39] that I'm going to start the back end.
+[02:35:42] I'm going to start oopsy daisy the front
+[02:35:44] end which already is started. And let me
+[02:35:47] start a new interview for Hercut Singh
+[02:35:49] who is seems like he has a he has some
+[02:35:52] GitHub in there. Interview started.
+[02:35:57] Hi.
+[02:35:59] >> Hello. Let's get started with your
+[02:36:01] computer science interview. Based on
+[02:36:04] your GitHub, I can see you have
+[02:36:05] experience with projects involving AI,
+[02:36:08] web development, and even blockchain
+[02:36:10] technologies.
+[02:36:11] Could you tell me a bit more about your
+[02:36:13] experience with AI trading agents?
+[02:36:16] Sure. Let me ask about that. How did you
+[02:36:19] approach integrating large language
+[02:36:21] models into your trading agent project
+[02:36:23] and what challenges did you face?
+[02:36:26] >> I tried uh integrating multiple LLMs. I
+[02:36:30] used open router. The goal was simple.
+[02:36:33] Given a bunch of financial indicators,
+[02:36:35] what and our current positions, what
+[02:36:38] positions would the LM take right now?
+[02:36:40] That included in starting a new short or
+[02:36:43] a long, closing an existing position,
+[02:36:44] and then I just let the loop run like
+[02:36:46] every 10 minutes.
+[02:36:48] >> That sounds really interesting. So, the
+[02:36:50] LLM was making decisions on opening and
+[02:36:53] closing positions based on real-time
+[02:36:54] indicators. Now, could you explain how
+[02:36:57] you evaluated the performance of the AI
+[02:37:00] training agent? What metrics or
+[02:37:01] benchmarks did you use?
+[02:37:03] >> We had a public benchmarks page that was
+[02:37:05] just showing how well various LM
+[02:37:07] performed. Uh long story short, everyone
+[02:37:10] lost in the long term because of the
+[02:37:11] spread. Um so I think it was like a
+[02:37:13] fairly average strategy that any other
+[02:37:15] trader would use um and ended up you
+[02:37:18] know uh just blowing in our faces in the
+[02:37:20] long run because uh the trading fee and
+[02:37:22] the spread sort of ate up all of any
+[02:37:24] profits if at all.
+[02:37:27] >> Thank you for sharing that insight. It
+[02:37:29] sounds like dealing with spreads and
+[02:37:30] trading fees was a major hurdle. Now,
+[02:37:32] let me ask you a final question. If you
+[02:37:35] were to redesign this AI trading agent,
+[02:37:37] what improvements or changes would you
+[02:37:39] make to enhance its performance and
+[02:37:41] profitability?
+[02:37:42] >> I think profitability is still up in the
+[02:37:44] air. U I think the output is as good as
+[02:37:46] the input specifically for a use case
+[02:37:47] like this. So, one, I don't think LMS
+[02:37:50] were ever trained to do this. So,
+[02:37:53] they're just making guesses based on,
+[02:37:55] you know, um what they see. two uh we're
+[02:37:58] always call talking to them every 5
+[02:38:00] minutes which is not great I think you
+[02:38:02] know this sort of makes sense at a
+[02:38:04] shorter frequency the problem though is
+[02:38:06] you know LM are really slow so you can't
+[02:38:07] really use them for high frequency
+[02:38:09] trading um I would probably you know go
+[02:38:12] back to basics and understand if AI ever
+[02:38:16] does solve this u
+[02:38:19] how would it be how would you train the
+[02:38:21] model the inputs and outputs would
+[02:38:22] probably look very different I think LMS
+[02:38:24] were never trained on HFT data um
+[02:38:27] they're always trained on text um you
+[02:38:29] know from the internet which has a lot
+[02:38:30] of knowledge around this but I'm unsure
+[02:38:32] if it actually has u you know all the
+[02:38:35] all the pieces that a trader uses in
+[02:38:37] their brain to to figure out strategies
+[02:38:41] >> that's a great reflection it seems
+[02:38:43] you're recall
+[02:38:49] but your observations are really
+[02:38:51] >> let's end the interview now
+[02:38:54] >> understood thank you for sharing your
+[02:38:56] insights and experience. It was great
+[02:38:58] hearing about your work. Good luck with
+[02:39:00] your future projects.
+[02:39:13] All right. Where is the result page
+[02:39:14] hosted that now that that interview is
+[02:39:16] done? Uh amp.tsx
+[02:39:21] that is it right? SL this thing. Uh,
+[02:39:25] seems like it. Uh,
+[02:39:33] slash result/ interview ID. Uh, slash
+[02:39:36] result slash interview ID
+[02:39:39] should render this uh, result.
+[02:39:44] It's the right page. Is it hitting the
+[02:39:45] back end at all? Uh,
+[02:39:52] oh, it is.
+[02:39:54] response. Oh, get the transcript. No
+[02:39:56] feedback yet. No score yet. All right,
+[02:39:59] the status is not done. Um, man, am I
+[02:40:02] firing up a bunch of LM requests that I
+[02:40:04] shouldn't uh
+[02:40:07] look at the back end. Are you not
+[02:40:10] returning me right things? Oh, there we
+[02:40:12] go. Number string. So, that should be
+[02:40:15] simple. Feedback and score. Beautiful.
+[02:40:17] Uh,
+[02:40:19] okay. Solvable problem. Um
+[02:40:27] number my bad should be number shouldn't
+[02:40:30] be score. Uh let's try that one more
+[02:40:33] time. If I open the result page now it
+[02:40:35] will pull and you know should show some
+[02:40:37] sort of loader but eventually hopefully
+[02:40:41] uh
+[02:40:42] the next time it does work.
+[02:40:47] Uh yeah perfect. Should should work now.
+[02:40:50] Come on.
+[02:40:51] I think it should work now. Oh, score
+[02:40:53] eight. There we go. Feedback something.
+[02:40:54] And then what is the status? Oh, status
+[02:40:56] is never returned. My bad. Uh,
+[02:40:59] solvable problem. Uh,
+[02:41:19] cool. Uh, restart. And now if I refresh,
+[02:41:21] it will show me I have an eight on 10.
+[02:41:24] Oh. Uh, okie dokie. Uh,
+[02:41:28] get time. How do you sort, dude? Uh,
+[02:41:30] let's just assume it sorts correctly. It
+[02:41:32] probably doesn't, but I will make that
+[02:41:35] assumption
+[02:41:37] fresh. Okay. Yikesa. Uh, a lot of
+[02:41:40] things. So, brash
+[02:41:43] BR slash
+[02:41:46] BR slash. All right. Score rate
+[02:41:48] feedback. You demon demonstrated
+[02:41:50] excellent critical thinking and
+[02:41:52] technical honesty. Admitting that your
+[02:41:53] trading allows you to friction like
+[02:41:56] spreads. Additionally, your answer
+[02:41:58] limitations of high latency making uh
+[02:42:01] and the fatted uh thing was a highly
+[02:42:04] accurate and insightful to improve work
+[02:42:06] on your communication structure and so
+[02:42:08] highly fragmented across short messages
+[02:42:10] with some voice to text typos. Uh
+[02:42:14] practice yeah I mean that's just text to
+[02:42:16] speech. Um cool u and then the
+[02:42:18] transcript which let's see u hello let's
+[02:42:21] start the interview. Sure. How do you
+[02:42:23] approach this thing? Okay. I don't know
+[02:42:24] what happened here but there was like
+[02:42:25] some something is up with the voice
+[02:42:27] model. I tried integrating multiple
+[02:42:30] uh AI I I used open router. The goal is
+[02:42:34] simple. Given a bunch of financing
+[02:42:37] integrators who what are the current
+[02:42:39] positions? What would
+[02:42:42] uh two assistant empty messages
+[02:42:45] cluden starting new shot? uh all along
+[02:42:48] the lines of okay this is like uh a lot
+[02:42:51] of uh empty assistant message that we
+[02:42:54] can easily get rid of and we probably
+[02:42:57] need you know um again turn detection on
+[02:43:00] speech to text like when the user stops
+[02:43:02] talking is when one message should go
+[02:43:05] rather than you know the transcript
+[02:43:06] being all over the place. Um still I
+[02:43:08] think thankfully text models you know
+[02:43:09] are going to understand this uh but this
+[02:43:12] feedback everyone will see uh you know
+[02:43:14] messages being fragmented which should
+[02:43:16] be easy to solve uh you know using uh
+[02:43:18] turn detection on the deep ground side
+[02:43:20] cool u so we have an interview page we
+[02:43:23] have a results page we have a landing
+[02:43:25] page what do you do next guys you vip
+[02:43:28] code the front end as always so you know
+[02:43:30] I'm going to now go to my trusted friend
+[02:43:34] uh Devon and ask it
+[02:43:38] to do a few things. Um,
+[02:43:42] make the I've completed this website.
+[02:43:46] Please
+[02:43:48] uh finish
+[02:43:51] the front end design. Um, everything
+[02:43:54] else is in place. I've not spent
+[02:43:59] any time on the front end. Um, I should
+[02:44:02] probably change the model. This is like
+[02:44:04] a slightly I would call it you know
+[02:44:10] designheavy task uh high
+[02:44:16] for the landing page. Uh users should
+[02:44:21] just see a input box and a button to
+[02:44:25] start their interview everything.
+[02:44:29] Keep it a single page app. Um
+[02:44:34] so no
+[02:44:36] scroll should be needed on this page.
+[02:44:39] Number two um for the interview page it
+[02:44:43] would be nice if we can capture the two
+[02:44:48] audios and show indicators.
+[02:44:52] So when the AI is speaking we show some
+[02:44:56] sort of animation based on its volume.
+[02:45:02] um
+[02:45:04] slash strength. U same is true for user.
+[02:45:09] When the user is speaking,
+[02:45:12] the results page should simply be a
+[02:45:17] clean uh page with the feedback from the
+[02:45:23] AI and uh the message history. That
+[02:45:27] should be good enough. Um, let's see
+[02:45:30] what we get if we wipe code a front end
+[02:45:32] for this one, which you know I always
+[02:45:34] do, guys. You don't write front ends
+[02:45:36] yourself. I mean, you should, but I
+[02:45:38] don't. Let's see what happens when this
+[02:45:42] finishes.
+[02:45:44] All right, guys. It just finished. Uh,
+[02:45:47] it's done a few things. So, landing
+[02:45:49] page, you know, made it prettier.
+[02:45:50] Interview page. Did it add uh it did add
+[02:45:54] a voice orb.tsx KSX component that
+[02:45:56] hopefully is like an orb that you know
+[02:45:57] moves along with the voice a results
+[02:45:59] page uh and a bunch of things. Apex
+[02:46:03] hardware beautiful u it got that and it
+[02:46:06] added an end interview button which is
+[02:46:08] great because we did not have one. Uh it
+[02:46:10] did ask me in the process amongst the
+[02:46:11] questions should I add this add end
+[02:46:13] interview button. I said yes and hence
+[02:46:15] it made it. Uh let's restart the
+[02:46:19] backend. Uh, so that's going to be
+[02:46:21] apps/backenddev
+[02:46:24] or bunindex.ts. Let's start the front
+[02:46:27] end. It's already up, but since there's
+[02:46:30] a lot of changes that have been made, I
+[02:46:31] will restart it once.
+[02:46:33] And man, does could it look more vied?
+[02:46:36] Uh, couldn't, but at least I mean better
+[02:46:39] than what we had before. So, I am not
+[02:46:41] complaining. Start interview. Starting.
+[02:46:46] Beautiful. Allow this time.
+[02:46:49] Hello.
+[02:46:51] >> Hello. I'm here to conduct a short
+[02:46:53] interview about your computer science
+[02:46:54] knowledge.
+[02:46:55] >> Let's do it.
+[02:46:57] >> Great. Let's begin the interview. Based
+[02:46:59] on your GitHub, I see you've worked on
+[02:47:01] projects involving competitive coding
+[02:47:03] resources, AI powered trading, and even
+[02:47:06] augmented reality for the web. First
+[02:47:08] question, can you tell me about a
+[02:47:10] particularly challenging problem you
+[02:47:12] solved while building the AI trading
+[02:47:13] agent?
+[02:47:15] >> Every time it does the same question.
+[02:47:16] Um, well,
+[02:47:19] >> take your time. Think about a specific
+[02:47:21] challenge you faced. Maybe it was
+[02:47:23] related to the model's accuracy,
+[02:47:24] handling real-time data, or integrating
+[02:47:27] with other systems. I'd love to hear the
+[02:47:29] details.
+[02:47:30] >> Mostly, uh, it's a simple project,
+[02:47:33] right? Uh, you write I mean these are
+[02:47:35] LLMs, text LLMs. There's not much
+[02:47:38] trading information you can feed into
+[02:47:40] them. You The only new thing for me, the
+[02:47:42] challenging part was I've never done
+[02:47:43] finances. So figuring out all the
+[02:47:45] indicators that you use uh that traders
+[02:47:48] probably use and forwarding them to the
+[02:47:49] LLM. But while I was doing that, I
+[02:47:51] realized, you know, there's a lot of
+[02:47:52] number crunching that LMS are not
+[02:47:54] necessarily good at. Um and hence, you
+[02:47:56] know, the final output wasn't great.
+[02:47:59] >> That makes a lot of sense. So my second
+[02:48:01] question is how did you approach
+[02:48:03] improving the performance of your AI
+[02:48:05] trading agent given those challenges
+[02:48:07] with number crunching and financial
+[02:48:09] indicators? Well, uh I mean you can just
+[02:48:12] it's like throwing money at a problem
+[02:48:14] that can't be solved via money. I you
+[02:48:16] can add more indicators in there. You
+[02:48:18] can do a bunch of things, but I doubt
+[02:48:20] that's how someone who's currently
+[02:48:22] working in an HFT thinks about these. Um
+[02:48:25] this an NLM can't do high frequency
+[02:48:28] trading. It's really slow for it. Uh so
+[02:48:30] it it's effectively doing slightly
+[02:48:32] long-term strategies every it's probably
+[02:48:34] being given data every 10 minutes and
+[02:48:36] it's making certain calls on top of it.
+[02:48:38] Uh that's probably you know uh the best
+[02:48:41] you can do is throw as many things that
+[02:48:42] you can at it and you know just hope it
+[02:48:44] puts
+[02:48:46] spouts something great. Um but yeah
+[02:48:48] that's a high level. Can you ask me
+[02:48:49] about other projects now?
+[02:48:52] >> Absolutely. Let's shift focus. Here's
+[02:48:54] the next question. You've got a project
+[02:48:56] called the 2D metaverse with quite a few
+[02:48:58] stars. What was one of the key technical
+[02:49:00] hurdles you encountered while building
+[02:49:02] that project and how did you overcome
+[02:49:04] it?
+[02:49:04] >> I mean it has a lot of moving pieces
+[02:49:06] right? uh there is web RTC because
+[02:49:08] everyone needs to talk to each other.
+[02:49:10] It's like a metaverse space where people
+[02:49:11] can talk to each other. The spatial
+[02:49:13] audio of someone comes close to you is
+[02:49:15] when you can hear it. There's a very
+[02:49:16] complicated problem of if you are in a
+[02:49:19] very big space but you're only
+[02:49:20] surrounded by five people. Uh you should
+[02:49:22] only listen to those five people. Um and
+[02:49:24] also the backend should only send you
+[02:49:27] the audio of those five people. What's
+[02:49:30] what that the challenge that comes there
+[02:49:31] is the video back end that's the SFU
+[02:49:34] needs to be aware of your positions
+[02:49:37] which becomes like a not a hard problem
+[02:49:40] but you know it it can get ugly quick if
+[02:49:42] your video server is aware of people's
+[02:49:45] positions so the permission logic um
+[02:49:48] that ensures that if I am if my CTO is
+[02:49:52] you know very far from me there is no
+[02:49:54] way for me to get their audio or their
+[02:49:56] video if they're in a private meeting um
+[02:49:58] getting their video should be
+[02:49:59] impossible. That's the harder part.
+[02:50:02] >> That's a fascinating challenge. Blending
+[02:50:05] realtime communication with spatial
+[02:50:06] awareness and permissions. Now, how did
+[02:50:09] you ultimately solve that permission
+[02:50:10] logic problem?
+[02:50:11] >> That is signed under an NDA, so I can't
+[02:50:14] share. But you can think of, you know, a
+[02:50:15] few few ways to do it.
+[02:50:18] >> Understood. And I completely respect
+[02:50:20] that. We don't need to dive into
+[02:50:22] specifics. Let's wrap up with a broader
+[02:50:24] question. Across the projects you've
+[02:50:26] worked on, what's one key lesson you've
+[02:50:28] learned about tackling complex technical
+[02:50:30] challenges?
+[02:50:32] >> I think the the more you bleed while uh
+[02:50:37] reading the problem statement and uh
+[02:50:39] brainstorming over it, the more you
+[02:50:41] sweat over there, the less you'll bleed
+[02:50:42] eventually. I think right now with AI
+[02:50:44] coding, you know, uh it will probably
+[02:50:46] implemented by the AI. So the more time
+[02:50:48] you can spend as a developer thinking on
+[02:50:50] edge cases uh the better output you'll
+[02:50:54] probably get uh and hence I think a
+[02:50:56] recent learning for me has been uh the
+[02:50:58] more you sweat on thinking the less
+[02:51:01] you'll bleed after uh the AI spits out
+[02:51:04] the outcome.
+[02:51:06] >> That's a powerful insight. Investing
+[02:51:08] time up front to really think through
+[02:51:10] the problem and all the edge cases can
+[02:51:12] truly save a lot of trouble down the
+[02:51:14] line. Thanks for sharing your
+[02:51:16] experience.
+[02:51:16] >> Thank you. Have a good day.
+[02:51:19] >> You're welcome. Have a great day ahead
+[02:51:21] and good luck with all your projects.
+[02:51:25] >> All right, analysis happening. I think
+[02:51:27] that was a pretty decent interview. I
+[02:51:28] don't know about you guys, but I get a
+[02:51:30] score of wait for it.
+[02:51:34] I did a backing this down or man, was it
+[02:51:38] a great interview any Oh, there we go.
+[02:51:40] Cool. I get a seven out of 10. Um
+[02:51:46] that's the problem right I mean there is
+[02:51:48] a problem right now the messages are
+[02:51:50] broken a little too much but still sort
+[02:51:52] of works u I mean I think it was a
+[02:51:53] pretty good interview why did I get a
+[02:51:55] seven u
+[02:51:58] thing your final side was spending more
+[02:52:00] time on upfront conceptual thinking
+[02:52:03] but your commission style system is
+[02:52:04] highly I the same thing again um
+[02:52:11] Yeah, I don't think this is a great
+[02:52:14] interview platform. I'm telling you that
+[02:52:15] this was at least a nine or a 10. Um, I
+[02:52:17] mean because purely because of the
+[02:52:18] questions it asked. I was just, you
+[02:52:19] know, sort of overly prepared on these
+[02:52:22] questions for many reasons. Time to end
+[02:52:25] it. Hopefully you guys learned something
+[02:52:26] new. Uh, I'm not deploying it. Uh, it it
+[02:52:29] was pretty expensive. So, you know, I
+[02:52:30] I'm sure I spent probably like I don't
+[02:52:32] know 50 cents uh or a little less on
+[02:52:35] this interview. But boy is it good. like
+[02:52:37] the real time API by by uh OpenAI is
+[02:52:40] like is there when it comes to you know
+[02:52:42] um just being a great uh what do you
+[02:52:44] call it just feeling like a natural
+[02:52:46] conversation um even though it's
+[02:52:47] expensive um and hopefully you guys
+[02:52:49] learned something new from the video
+[02:52:50] hopefully you guys understood everything
+[02:52:51] by the end again this video was
+[02:52:53] sponsored by data Impulse so do check
+[02:52:54] them out um and we use them as our
+[02:52:57] parsing friends for this video u and if
+[02:52:59] you're ever you know in the you if you
+[02:53:00] need proxies at all u they're you know
+[02:53:03] they're your friend with that we'll end
+[02:53:05] it I will see you guys in the next one
+[02:53:06] and let me know what kind of a platform
+[02:53:08] would you like me to make next. Bye-bye,
+[02:53:11] guys.
